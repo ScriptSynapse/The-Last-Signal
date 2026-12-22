@@ -5,7 +5,7 @@ import { POWER_CAP } from '@/game/engine/context'
 import { EVIDENCE } from '@/data/evidence'
 import { ROOMS } from '@/data/rooms'
 import { decoderBlocker } from './decoder'
-import { hotspotState } from './interactions'
+import { hotspotState, visibleHotspots } from './interactions'
 import { rebalance } from './survival'
 
 export interface TerminalResult { lines: string[]; ok: boolean; clear?: boolean; exit?: boolean }
@@ -50,7 +50,7 @@ export function runCommand(c: Ctx, input: string): TerminalResult {
         d.ship.reactor === 'dormant' ? 'ADVICE: restore auxiliary power in the Reactor Chamber.' : 'LIFE SUPPORT: 1 occupant.')
     case 'SCAN': {
       const room = ROOMS[d.player.room]
-      const left = room.hotspots.filter((h) => hotspotState(d, room.id, h.id) !== 'done')
+      const left = visibleHotspots(d, room.id).filter((h) => hotspotState(d, room.id, h.id) !== 'done')
       const lines = [`SWEEP: ${room.name.toUpperCase()}`, ...(left.length ? left.map((h) => `  - ${h.label}${hotspotState(d, room.id, h.id) === 'blocked' ? ' (not ready)' : ''}`) : ['  nothing further'])]
       if (d.ship.reactor !== 'dormant' && !c.has('partition')) {
         c.flag('partition')

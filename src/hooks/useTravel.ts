@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { ROOMS } from '@/data/rooms'
 import { connected, lockReason, route } from '@/game/systems/navigation'
+import { visibleHotspots } from '@/game/systems/interactions'
 import { audio } from '@/services/audio'
 import { pickData, useGame } from '@/store/gameStore'
 import { useUI } from '@/store/uiStore'
@@ -28,7 +28,7 @@ export function useTravel() {
   const use = useCallback((id: string) => {
     const ui = useUI.getState()
     if (busy || ui.cards.length || ui.overlay) return
-    const spot = ROOMS[useGame.getState().player.room].hotspots.find((h) => h.id === id)
+    const spot = visibleHotspots(pickData(useGame.getState()), useGame.getState().player.room).find((h) => h.id === id)
     if (!spot) return
     ui.setFocus(id)
     useGame.getState().interact(id)

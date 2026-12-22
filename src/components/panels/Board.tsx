@@ -9,13 +9,13 @@ import { EVIDENCE_IDS, type EvidenceId } from '@/types/game'
 const TINT: Record<string, string> = { 'Crew log': '#E5A64D', 'Audio recording': '#3BB4E8', 'Security footage': '#EF5350', 'Research document': '#D9E8EC', 'Alien artefact': '#B39AF0', 'System log': '#20DCCB', 'Biological sample': '#8FCB6B', 'Transmission fragment': '#8058D8' }
 
 /** Default pin-up, arranged so that a string never passes behind a card it does not belong to. */
-const GRID: (EvidenceId | null)[][] = [
+const GRID: EvidenceId[][] = [
   ['okoro-log', 'ship-clock', 'manifest', 'nair-journal', 'reyes-tape'],
   ['reyes-log', 'cradle-sample', 'dahl-footage', 'shard', 'antiphon'],
   ['yun-audio', 'fragment-1', 'okoro-tape', 'imprints', 'transmission'],
-  ['fragment-2', 'fragment-3', null, 'schematic', null],
+  ['fragment-2', 'fragment-3', 'audit-trail', 'schematic', 'varga-note'],
 ]
-const HOME = Object.fromEntries(GRID.flatMap((row, r) => row.flatMap((id, c) => (id ? [[id, [11 + c * 19.5 + ((r * 5) % 4) - 1, 13 + r * 24.5 + ((c * 7) % 5) - 2]]] : [])))) as Record<EvidenceId, [number, number]>
+const HOME = Object.fromEntries(GRID.flatMap((row, r) => row.map((id, c) => [id, [11 + c * 19.5 + ((r * 5) % 4) - 1, 13 + r * 24.5 + ((c * 7) % 5) - 2]]))) as Record<EvidenceId, [number, number]>
 
 export function Board() {
   const g = useGame(), { connect, place } = g

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { ECHOES } from '@/data/echoes'
+import { ACCESS_GOAL, ACCESS_START, AUDIT, AUDIT_STEPS, CIPHER_KEY, RIGHTS, ROLES } from '@/game/puzzles/cyber'
 import { DEDUCTIONS, EVIDENCE } from '@/data/evidence'
 import { ROOMS } from '@/data/rooms'
 import { CONDUIT_SOLUTION, CONDUIT_START, rotate } from '@/game/puzzles/conduits'
@@ -70,6 +72,40 @@ class Pilot {
     await this.page.keyboard.press('Escape')
     await this.settle()
   }
+  private open(label: string) { return this.page.getByLabel('Ship', { exact: true }).getByRole('button', { name: label }).click() }
+  private async shut() { await this.page.keyboard.press('Escape'); await expect(this.page.getByRole('dialog')).toHaveCount(0); await this.settle() }
+  async talk(name: string) {
+    const e = ECHOES.find((x) => x.name === name)!
+    await this.open(`Echo of ${name}`)
+    await this.page.getByRole('button', { name: e.replies[0].text }).click()
+    await this.page.getByRole('button', { name: `Leave ${name} be` }).click()
+    await this.settle()
+  }
+  async auditLog() {
+    await this.open('Audit console')
+    await this.page.getByRole('dialog').getByRole('listitem').first().getByRole('button').click()
+    await expect(this.page.getByRole('dialog').getByRole('status')).toContainText('Look for several in a row')
+    for (const s of AUDIT_STEPS) { const r = AUDIT.find((x) => x.id === s.answer)!; await this.page.getByRole('button', { name: `${r.time} ${r.account} ${r.place} ${r.action} ${r.result}` }).click(); await expect(this.page.getByRole('dialog').getByRole('status')).toContainText(s.right.slice(0, 20)) }
+    await expect(this.page.getByText('impossible travel')).toBeVisible()
+    await this.shut()
+  }
+  async cipher() {
+    await this.open('Locked notebook')
+    await this.page.getByLabel('Key word').fill('dahl'); await this.page.getByRole('button', { name: 'Try this key' }).click()
+    await expect(this.page.getByText('Still nonsense')).toBeVisible()
+    await this.page.getByLabel('Key word').fill(CIPHER_KEY); await this.page.getByRole('button', { name: 'Try this key' }).click()
+    await expect(this.page.getByText('Vigenère')).toBeVisible()
+    await this.shut()
+  }
+  async access() {
+    await this.open('Permission table')
+    await this.page.getByRole('button', { name: 'Apply' }).click()
+    await expect(this.page.getByText(/further than the policy/)).toBeVisible()
+    for (const [r, row] of ACCESS_GOAL.entries()) for (const [c, v] of row.entries()) if (v !== ACCESS_START[r][c]) await this.page.getByRole('checkbox', { name: `${ROLES[r]}: ${RIGHTS[c]}` }).click()
+    await this.page.getByRole('button', { name: 'Apply' }).click()
+    await expect(this.page.getByText('least privilege')).toBeVisible()
+    await this.shut()
+  }
   async connectAll() {
     await this.page.keyboard.press('b')
     for (const d of DEDUCTIONS) { for (const id of d.pair) await this.page.getByRole('dialog').locator('button[aria-pressed]', { hasText: EVIDENCE[id].name }).click(); await expect(this.page.getByRole('dialog').getByRole('status')).toContainText(d.title) }
@@ -79,13 +115,13 @@ class Pilot {
   async toDecision() {
     await this.use('Open cradle', "Commander's recorder", 'Forward viewport'); await this.type('STATUS')
     await this.go('reactor'); await this.use("Engineer's slate", 'Emergency locker'); await this.conduits()
-    await this.go('quarters'); await this.use('Six berths', "Medic's journal", "Dahl's locker", 'Tape player'); await this.type('REACTOR REBALANCE', 'ACCESS LAB 096')
-    await this.go('lab'); await this.use('Sealed file', 'Suspended artefact', 'Workbench', 'Hidden case', 'Spectrograph')
-    await this.go('bridge'); await this.use('Open cradle', 'Registry console'); await this.type('SCAN', 'LOGS 000')
+    await this.go('quarters'); await this.use('Six berths', "Medic's journal", "Dahl's locker", 'Tape player'); await this.talk('Nair'); await this.type('REACTOR REBALANCE', 'ACCESS LAB 096')
+    await this.go('lab'); await this.use('Sealed file', 'Suspended artefact', 'Workbench', 'Hidden case', 'Spectrograph'); await this.cipher(); await this.talk('Varga')
+    await this.go('bridge'); await this.use('Open cradle', 'Registry console'); await this.auditLog(); await this.talk('Okoro'); await this.type('SCAN', 'LOGS 000')
     await this.go('lab'); await this.use('Sample analyser')
-    await this.go('reactor'); await this.use('Core cradle', 'Resonance tap'); await this.type('REACTOR REBALANCE', 'ACCESS COMMS ANTIPHON')
-    await this.go('comms'); await this.use("Yun's headset", 'Array buffer', 'Long-range antenna'); await this.decode(); await this.type('ACCESS CONTAINMENT SEVENTH')
-    await this.go('containment'); await this.use('Pressure suit', 'Six lights', 'Second cradle'); await this.connectAll(); await this.type('REACTOR REBALANCE')
+    await this.go('reactor'); await this.use('Core cradle', 'Resonance tap'); await this.talk('Reyes'); await this.type('REACTOR REBALANCE', 'ACCESS COMMS ANTIPHON')
+    await this.go('comms'); await this.use("Yun's headset", 'Array buffer', 'Long-range antenna'); await this.access(); await this.talk('Yun'); await this.decode(); await this.type('ACCESS CONTAINMENT SEVENTH')
+    await this.go('containment'); await this.use('Pressure suit', 'Six lights', 'Second cradle'); await this.talk('Dahl'); await this.connectAll(); await this.type('REACTOR REBALANCE')
   }
   async finish(id: EndingId) {
     await this.page.getByLabel('Ship', { exact: true }).getByRole('button', { name: 'The empty place' }).click()
@@ -93,7 +129,8 @@ class Pilot {
     await this.page.getByRole('button', { name: 'Do it' }).click()
     await this.page.getByRole('button', { name: 'Skip' }).click()
     await expect(this.page.getByRole('heading', { name: ENDINGS[id].title })).toBeVisible()
-    await expect(this.page.getByText('18 of 18')).toBeVisible()
+    await expect(this.page.getByText('20 of 20')).toBeVisible()
+    await expect(this.page.getByText('What the ship remembers of you')).toBeVisible()
   }
 }
 
@@ -106,6 +143,7 @@ test('the whole game, start to finish, through all three endings', async ({ page
   await p.toDecision()
   for (const id of ['transmission', 'termination', 'contact'] as EndingId[]) {
     await p.finish(id)
+    await expect(page.getByText('6 of 6').first()).toBeVisible()
     if (id !== 'contact') { await page.getByRole('button', { name: 'Return to the decision' }).click(); await p.settle() }
   }
   await expect(page.getByText('Endings seen: 3 of 3')).toBeVisible()

@@ -2,6 +2,9 @@ import type { GameData, RoomId } from '@/types/game'
 import type { Ctx } from '@/game/engine/context'
 import { POWER_CAP } from '@/game/engine/context'
 import { canDecide } from '@/game/endings/endings'
+import { ECHOES, ECHO_BY_ID } from '@/data/echoes'
+import { ROOMS } from '@/data/rooms'
+import { cold } from '@/game/narrative/memory'
 import { rebalance } from './survival'
 import { DECODER_POWER } from '@/game/puzzles/signal'
 
@@ -34,6 +37,10 @@ const HANDLERS: Record<string, Handler> = {
       : 'A dying star and the thin bright edge of a planet no one has named. No Earth. No beacon. Your reflection looks at you a moment longer than it should.')
   },
   'bridge-terminal': (c) => c.fx.push({ kind: 'open', screen: 'terminal' }),
+  audit: (c) => {
+    if (!lit(c)) return c.card('Audit console', 'Dahl kept a record of every sign-in on the ship. The console needs auxiliary power.')
+    c.fx.push({ kind: 'open', screen: 'audit' })
+  },
   // Reactor
   conduits: (c) => {
     if (c.d.puzzles.conduitsSolved) return c.card('Conduit lattice', 'Light runs steadily from the inlet to both outlets. You did that.')
@@ -116,10 +123,12 @@ const HANDLERS: Record<string, Handler> = {
     if (!c.count('shard')) return c.card('Spectrograph', 'It is set up to read light from something about the size of a fist. The stage is empty.')
     c.read('fragment-1')
   },
+  notebook: (c) => c.fx.push({ kind: 'open', screen: 'cipher' }),
   // Comms
   'yun-audio': (c) => c.read('yun-audio'),
   buffer: (c) => c.read('fragment-3'),
   decoder: (c) => c.fx.push({ kind: 'open', screen: 'decoder' }),
+  permissions: (c) => c.fx.push({ kind: 'open', screen: 'access' }),
   antenna: (c) => {
     if (c.d.ship.comms >= 60) return c.card('Long-range antenna', 'Aligned on a yellow star you cannot see from here. The channel is open. Nothing has been sent yet.')
     if (c.d.ship.power < DECODER_POWER) return c.card('Long-range antenna', 'The petals strain and stall. It needs 60% power. The reactor could be rebalanced.')
@@ -135,6 +144,11 @@ const HANDLERS: Record<string, Handler> = {
   schematic: (c) => c.read('schematic'),
   membrane: (c) => {
     if (c.d.ship.oxygen >= 90) return c.card('Breathing membrane', 'It rises and falls in time with you. It has given you all the air you can hold.')
+    if (cold(c.d)) {
+      c.oxygen(25)
+      c.sound('pulse')
+      return c.card('Breathing membrane', 'It pulls away from your hand. After a while it gives you a short, grudging breath, the way you would feed an animal that had bitten you. Oxygen is up by 25%.')
+    }
     c.oxygen(100)
     c.log('The membrane gave you air', 'signal')
     c.sound('pulse')
@@ -145,6 +159,7 @@ const HANDLERS: Record<string, Handler> = {
     c.fx.push({ kind: 'open', screen: 'decision' })
   },
 }
+for (const e of ECHOES) HANDLERS[e.id] = (c) => c.fx.push({ kind: 'open', screen: 'echo' })
 export const HANDLER_IDS = Object.keys(HANDLERS)
 export function interact(c: Ctx, id: string) {
   const h = HANDLERS[id]
@@ -154,9 +169,13 @@ export function interact(c: Ctx, id: string) {
   h(c)
 }
 
+/** Echoes are only there once the ship has a reason to show them. */
+export const visibleHotspots = (d: GameData, room: RoomId) => ROOMS[room].hotspots.filter((h) => !ECHO_BY_ID[h.id] || ECHO_BY_ID[h.id].appears(d))
+
 /** Marker state: `new` draws attention, `blocked` needs something first, `done` has nothing more to give. */
 export function hotspotState(d: GameData, room: RoomId, id: string): 'new' | 'blocked' | 'done' {
   const e = d.evidence.found, f = d.player.flags, inv = d.inventory, dark = d.ship.reactor === 'dormant'
+  if (ECHO_BY_ID[id]) return f[`${id}-heard`] ? 'done' : 'new'
   void room
   switch (id) {
     case 'cradle': return !f['saw-cradle'] || inv['swab-kit'] ? 'new' : 'done'
@@ -182,6 +201,9 @@ export function hotspotState(d: GameData, room: RoomId, id: string): 'new' | 'bl
     case 'decoder': return d.puzzles.decoded ? 'done' : 'new'
     case 'antenna': return d.ship.comms >= 60 ? 'done' : d.ship.power < 60 ? 'blocked' : 'new'
     case 'membrane': return d.ship.oxygen < 60 ? 'new' : 'done'
+    case 'audit': return f['audit-solved'] ? 'done' : dark ? 'blocked' : 'new'
+    case 'notebook': return f['cipher-solved'] ? 'done' : e['reyes-tape'] ? 'new' : 'blocked'
+    case 'permissions': return f['access-solved'] ? 'done' : 'new'
     case 'lattice': return canDecide(d) ? 'new' : 'blocked'
     default: return 'done'
   }

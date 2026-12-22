@@ -11,6 +11,8 @@ import { Board } from '@/components/panels/Board'
 import { Conduits } from '@/components/panels/Conduits'
 import { Decoder } from '@/components/panels/Decoder'
 import { Decision, DeckPlan, Inventory, Missions, Pause, Settings } from '@/components/panels/Simple'
+import { EchoTalk } from '@/components/panels/EchoTalk'
+import { Access, Audit, Cipher } from '@/components/panels/SideFiles'
 import { TerminalScreen } from '@/components/panels/TerminalScreen'
 import { ROOMS } from '@/data/rooms'
 import { useGameLoop, useShortcuts, useSoundscape } from '@/hooks/useGameLoop'
@@ -19,7 +21,7 @@ import { useUI } from '@/store/uiStore'
 import type { ScreenId } from '@/types/game'
 
 const World = lazy(() => import('@/scenes/World'))
-const PANELS: Record<ScreenId, ComponentType> = { archive: Archive, board: Board, terminal: TerminalScreen, decoder: Decoder, inventory: Inventory, map: DeckPlan, missions: Missions, conduits: Conduits, decision: Decision, pause: Pause, settings: Settings }
+const PANELS: Record<ScreenId, ComponentType> = { archive: Archive, board: Board, terminal: TerminalScreen, decoder: Decoder, inventory: Inventory, map: DeckPlan, missions: Missions, conduits: Conduits, decision: Decision, pause: Pause, settings: Settings, echo: EchoTalk, audit: Audit, cipher: Cipher, access: Access }
 
 /** Shown when 3D is off or unavailable. The room's story still reads; interactions live in the side panel. */
 function FlatRoom() {

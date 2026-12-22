@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react'
 import { Dialog } from '@/components/common/Dialog'
 import { ITEMS } from '@/data/items'
 import { ROOMS } from '@/data/rooms'
+import { ECHOES, echoesHeard } from '@/data/echoes'
+import { memories } from '@/game/narrative/memory'
 import { ENDINGS, endingAvailable } from '@/game/endings/endings'
 import { CHAPTERS } from '@/game/missions/missions'
 import { lockReason, route } from '@/game/systems/navigation'
@@ -21,7 +23,7 @@ export function Inventory() {
   )
 }
 export function Missions() {
-  const m = useGame((s) => s.missions), [hint, setHint] = useState<string | null>(null)
+  const g = useGame(), m = g.missions, f = g.player.flags, echoes = echoesHeard(pickData(g)), [hint, setHint] = useState<string | null>(null)
   return (
     <Dialog title="Mission objectives" width="max-w-4xl">
       <ol className="space-y-5">{CHAPTERS.map((c) => { const locked = c.n > m.chapter; return (
@@ -29,6 +31,8 @@ export function Missions() {
           {!locked && <><p className="font-prose text-mute">{c.brief}</p><ul className="mt-2 space-y-1">{c.objectives.map((o) => { const done = m.done.includes(o.id); return (
             <li key={o.id} className="panel-flat px-3 py-2"><div className="flex items-center gap-3"><i className={`h-2 w-2 shrink-0 rotate-45 ${done ? 'bg-signal' : 'border border-amber'}`} /><span className={`flex-1 ${done ? 'text-mute' : ''}`}>{o.text}</span>{!done && <button className="px-2 py-1 text-signal hover:underline" aria-expanded={hint === o.id} onClick={() => setHint(hint === o.id ? null : o.id)}>{hint === o.id ? 'Hide hint' : 'Hint'}</button>}</div>{hint === o.id && !done && <p className="mt-1 pl-5 font-prose text-amber select-text">{o.hint}</p>}</li>) })}</ul></>}
         </li>) })}</ol>
+      <h3 className="mt-7 text-xl font-medium">Side files</h3><p className="font-prose text-mute">Not required. Each one changes something later.</p>
+      <ul className="mt-2 grid gap-1 pb-2">{([['Find out who copied the scans', 'Bridge: the audit console.', !!f['audit-solved']], ["Decipher Varga's notebook", 'Laboratory: the locked notebook.', !!f['cipher-solved']], ['Take away the lattice’s permissions', 'Communications: the permission table.', !!f['access-solved']], [`Speak with every echo (${echoes} of ${ECHOES.length})`, 'One person in each room, once the ship is ready to show them.', echoes === ECHOES.length]] as [string, string, boolean][]).map(([t, where, done]) => <li key={t} className="panel-flat flex flex-wrap items-center gap-x-3 px-3 py-2"><i className={`h-2 w-2 shrink-0 rotate-45 ${done ? 'bg-violet' : 'border border-violet'}`} /><span className={done ? 'text-mute' : ''}>{t}</span><span className="text-mute sm:ml-auto">{done ? 'Done' : where}</span></li>)}</ul>
     </Dialog>
   )
 }
@@ -77,6 +81,7 @@ export function Decision() {
   const g = useGame(), d = pickData(g), [ask, setAsk] = useState<EndingId | null>(null), close = useUI((s) => s.close)
   return (
     <Dialog title="It is waiting for you to say something" sub="Everything on this ship has led to this choice." width="max-w-5xl" fill={false}>
+      {memories(d).length > 0 && <p className="mb-4 font-prose text-violet">It remembers. {memories(d).slice(-2).join(' ')}</p>}
       <div className="grid gap-4 md:grid-cols-3">{ENDING_IDS.map((id) => { const e = ENDINGS[id], ok = endingAvailable(d, id); return (
         <section key={id} className="panel-flat flex flex-col p-4" style={{ borderTop: `3px solid ${EDGE[id]}` }}><h3 className="text-2xl font-semibold" style={{ color: EDGE[id] }}>{e.act}</h3><p className="mt-2 flex-1 font-prose">{e.pitch}</p>
           <ul className="my-4 space-y-1 text-[14.5px]">{e.requirements(d).map((r) => <li key={r.text} className={r.met ? 'text-mute' : 'text-amber'}>{r.met ? '✓' : '✗'} {r.text}</li>)}</ul>

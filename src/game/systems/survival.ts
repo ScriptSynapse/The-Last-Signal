@@ -1,5 +1,6 @@
 import type { Ctx } from '@/game/engine/context'
 import { POWER_CAP } from '@/game/engine/context'
+import { rescue } from '@/game/narrative/memory'
 import { expireEvent } from '@/game/events/eventEngine'
 import { EVENT_BY_ID } from '@/game/events/eventDefs'
 
@@ -24,6 +25,7 @@ export function tick(c: Ctx, dt: number, relaxed = false) {
     const cap = d.ship.hull < 40 ? 60 : 85
     if (d.ship.oxygen < cap) d.ship.oxygen = Math.min(cap, d.ship.oxygen + 0.12 * dt)
   }
+  rescue(c)
   if (d.ship.oxygen <= 0) blackout(c)
 }
 /** Running out of air costs time and power, never the run. */

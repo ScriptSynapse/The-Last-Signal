@@ -6,6 +6,7 @@ import { ROOMS } from '@/data/rooms'
 import type { EndingId } from '@/types/game'
 import { CameraRig } from '@/components/environment/CameraRig'
 import { Door } from '@/components/environment/Door'
+import { Echo } from '@/components/environment/Echo'
 import { Effects } from '@/components/environment/Effects'
 import { AlarmLight, MoodContext, type Mood } from '@/components/environment/kit'
 import { MarkerProjector } from '@/components/environment/MarkerProjector'
@@ -50,7 +51,7 @@ function Interior() {
         <Lightformer intensity={1.4} color="#cfe6ea" position={[0, 9, 3]} rotation={[Math.PI / 2, 0, 0]} scale={[7, 3, 1]} />
         <Lightformer intensity={1.2} color={room.accent} position={[-9, 3, 1]} rotation={[0, Math.PI / 2, 0]} scale={[2, 5, 1]} /><Lightformer intensity={0.9} color="#7a8f98" position={[9, 3, 1]} rotation={[0, -Math.PI / 2, 0]} scale={[2, 5, 1]} />
       </Environment>
-      <group key={roomId}><Scene />{room.exits.map((x) => <Door key={x.to} to={x.to} position={x.pos} locked={!unlocked.includes(x.to)} onEnter={() => travel(x.to)} />)}</group>
+      <group key={roomId}><Scene /><Echo room={roomId} />{room.exits.map((x) => <Door key={x.to} to={x.to} position={x.pos} locked={!unlocked.includes(x.to)} onEnter={() => travel(x.to)} />)}</group>
       <AlarmLight />
       <CameraRig room={room} motion={motion} />
       <MarkerProjector room={room} />

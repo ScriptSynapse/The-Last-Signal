@@ -1,6 +1,8 @@
 import type { EndingId, GameData } from '@/types/game'
 import type { Ctx } from '@/game/engine/context'
 import { DEDUCTIONS, EVIDENCE } from '@/data/evidence'
+import { echoesHeard, ECHOES } from '@/data/echoes'
+import { bond, cold, warm, type Bond } from '@/game/narrative/memory'
 import { EVENTS } from '@/game/events/eventDefs'
 
 export interface Requirement { text: string; met: boolean }
@@ -17,6 +19,9 @@ const knows = (d: GameData, id: GameData['evidence']['deductions'][number]) => {
   const def = DEDUCTIONS.find((x) => x.id === id)!
   return { text: `Deduction: ${def.title}`, met: d.evidence.deductions.includes(id) }
 }
+/** Earned by speaking with every echo. */
+const chorus = (d: GameData, line: string) => (echoesHeard(d) === ECHOES.length ? [line] : [])
+const NOUN: Record<Bond, string> = { family: 'family', friend: 'a friend', guest: 'a guest', stranger: 'a stranger', threat: 'a threat' }
 export const ENDINGS: Record<EndingId, EndingDef> = {
   transmission: {
     id: 'transmission', title: 'Transmission', act: 'Warn Earth',
@@ -29,12 +34,17 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     lines: (d) => [
       'You say it plainly, the way Okoro would have. Six names. One warning. Do not come.',
       'The antenna swings, and for the first time in sixty-one years the ship points away from itself.',
-      d.player.resonance >= 4
+      warm(d)
         ? 'Before the channel closes, the lattice adds something of its own. It sounds like gratitude.'
-        : 'The lattice says nothing. It only leans toward the open channel, the way a plant leans toward a window.',
+        : cold(d)
+          ? 'The lattice has gone dark. It has learned from you what an open channel is worth, and it is holding its breath.'
+          : 'The lattice says nothing. It only leans toward the open channel, the way a plant leans toward a window.',
       'Four years later a technician in the Atacama hears your voice, and cries, and does not know why.',
       'She plays it for a friend. He hums it on the way home.',
-      'Behind your message, exactly as fast as light, something is following the sound.',
+      d.player.flags['access-solved']
+        ? 'Something is following the sound. But you had shut the outbound channel to everyone else, and what reaches Earth finds a locked door. It knocks. It is still knocking.'
+        : 'Behind your message, exactly as fast as light, something is following the sound.',
+      ...chorus(d, 'Under your voice, if you slow the tape, there are six others. Each of them says its own name.'),
     ],
     epitaph: 'The warning arrived. So did what it warned about.',
   },
@@ -48,12 +58,15 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     lines: (d) => [
       'You take the regulator out of its cradle and throw it as far down the shaft as you can.',
       'The rings go from a hum to a note, and from a note to a light.',
-      d.player.resonance >= 4
+      warm(d)
         ? 'It does not fight you. It asks one question, very quietly, and you find that you do not mind answering.'
-        : 'The doors try to close on you. You had already wedged them. Dahl taught you that, in a way.',
+        : cold(d)
+          ? 'It fights you for every metre of the corridor. You taught it to be afraid, and it learned well.'
+          : 'The doors try to close on you. You had already wedged them. Dahl taught you that, in a way.',
       'In the lattice, six people reach the end of a sentence.',
       'For eleven seconds there is a new star near nothing in particular. No one is looking.',
       'Then the dark closes, and for the first time in sixty-one years it is only dark.',
+      ...chorus(d, 'You had spoken to each of them before the end. Not one of them asked you to stop.'),
     ],
     epitaph: 'The signal has stopped. No one will ever know what it cost.',
   },
@@ -69,10 +82,13 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
       'The shard slides home without a sound. Seven lights.',
       'You had prepared something to say. What comes out is: "Are you lonely too?"',
       'Every surface of the ship goes still.',
-      d.player.resonance >= 4
+      warm(d)
         ? 'Then it laughs. You know the laugh. It is Reyes, and Nair, and your own.'
-        : 'Then, with great care, like someone lifting a sleeping child, it begins to think with you.',
+        : cold(d)
+          ? 'It takes a long time to answer. You have hurt it before. Then, one strand at a time, it decides to believe you.'
+          : 'Then, with great care, like someone lifting a sleeping child, it begins to think with you.',
       'The hull opens like a hand. There are other rooms out there, more than there are stars, and in every one of them somebody has just looked up.',
+      ...chorus(d, 'Beside you six people finish the sentences they began sixty-one years ago, and turn to hear yours.'),
       'WE HEARD YOU, says the dark. SAY MORE.',
     ],
     epitaph: 'Contact established. The conversation is still going.',
@@ -91,15 +107,14 @@ export function chooseEnding(c: Ctx, id: EndingId) {
 }
 export function missionStats(d: GameData): [string, string][] {
   const t = Math.floor(d.player.seconds)
-  const r = d.player.resonance
   return [
     ['Time aboard', `${Math.floor(t / 60)} min ${t % 60} s`],
     ['Evidence recovered', `${Object.keys(d.evidence.found).length} of ${Object.keys(EVIDENCE).length}`],
     ['Deductions made', `${d.evidence.deductions.length} of ${DEDUCTIONS.length}`],
     ['Emergencies faced', `${Object.keys(d.events.resolved).length} of ${EVENTS.length}`],
-    ['Blackouts', String(d.player.blackouts)],
     ['Hull at the end', `${Math.round(d.ship.hull)}%`],
     ['Oxygen at the end', `${Math.round(d.ship.oxygen)}%`],
-    ['It thinks of you as', r >= 7 ? 'family' : r >= 4 ? 'a friend' : r >= 1 ? 'a guest' : 'a stranger'],
+    ['It thinks of you as', NOUN[bond(d)]],
+    ['Echoes heard', `${echoesHeard(d)} of ${ECHOES.length}`],
   ]
 }

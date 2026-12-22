@@ -160,6 +160,22 @@ const defs: EvidenceDef[] = [
     significance: 'You were built here, over sixty-one years, out of what the crew remembered.',
     related: ['transmission', 'cradle-sample', 'ship-clock'],
   },
+  {
+    id: 'audit-trail', name: 'Audit trail, Day 112', category: 'System log', room: 'bridge',
+    condition: 'Optional. Work through the audit console on the Bridge.',
+    summary: 'The night the neural scans were copied, and by whom.',
+    body: '02:11 NAIR, LABORATORY: SIGN IN FAILED (x3)\n02:13 NAIR, LABORATORY: SIGN IN OK\n02:14 NAIR, QUARTERS: ASLEEP\n02:20 NAIR, LABORATORY: 6 SCANS COPIED\n02:31 VARGA, LABORATORY: DOOR, LEAVING\n\nFINDING: ACCOUNT MISUSE',
+    significance: 'Varga guessed the medic’s password. The crew never agreed to any of it.',
+    related: ['nair-journal', 'antiphon', 'varga-note'],
+  },
+  {
+    id: 'varga-note', name: "Varga's notebook, deciphered", category: 'Research document', room: 'lab',
+    condition: 'Optional. Find the key to the locked notebook in the Laboratory.',
+    summary: 'The page she did not want Okoro to read.',
+    body: 'It asked whose dreams these were. I said they were mine. It knew I was lying, and it was kind about it.\n\nI have used the name Tomas sings to as the key, because it is the only word on this ship that nobody has ever said in anger.',
+    significance: 'The intelligence could tell truth from lies, and it forgave.',
+    related: ['antiphon', 'reyes-tape', 'audit-trail'],
+  },
 ]
 export const EVIDENCE = Object.fromEntries(defs.map((d) => [d.id, d])) as Record<EvidenceId, EvidenceDef>
 

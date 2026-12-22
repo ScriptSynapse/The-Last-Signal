@@ -7,6 +7,8 @@ import { resolveEvent } from '@/game/events/eventEngine'
 import { connectEvidence } from '@/game/evidence/board'
 import { flow, rotate } from '@/game/puzzles/conduits'
 import { answerPattern, lockFragment } from '@/game/systems/decoder'
+import { answerEcho, applyAccess, flagAudit, tryKey } from '@/game/systems/sidefiles'
+import type { Matrix } from '@/game/puzzles/cyber'
 import { interact } from '@/game/systems/interactions'
 import { enterRoom } from '@/game/systems/navigation'
 import { tick, useItem } from '@/game/systems/survival'
@@ -30,6 +32,10 @@ interface GameStore extends GameData {
   connect: (a: EvidenceId, b: EvidenceId) => ReturnType<typeof connectEvidence>
   place: (id: EvidenceId, pos: [number, number]) => void
   use: (id: ItemId) => void
+  audit: (row: string) => ReturnType<typeof flagAudit>
+  decipher: (key: string) => boolean
+  permissions: (m: Matrix) => ReturnType<typeof applyAccess>
+  speak: (echo: string, reply: string) => void
   respond: (choice: string) => void
   decide: (id: EndingId) => void
   rewind: () => void
@@ -85,6 +91,10 @@ export const useGame = create<GameStore>()((set, get) => {
     connect: (a, b) => run((c) => connectEvidence(c, a, b)),
     place: (id, pos) => set((s) => ({ evidence: { ...s.evidence, layout: { ...s.evidence.layout, [id]: pos } } })),
     use: (id) => run((c) => { if (id === 'canister' || id === 'sealant') useItem(c, id) }),
+    audit: (row) => run((c) => flagAudit(c, row)),
+    decipher: (key) => run((c) => tryKey(c, key)),
+    permissions: (m) => run((c) => applyAccess(c, m)),
+    speak: (echo, reply) => run((c) => answerEcho(c, echo, reply)),
     respond: (choice) => run((c) => resolveEvent(c, choice)),
     decide: (id) => {
       saveGame(pickData(get()), CHECKPOINT_KEY)

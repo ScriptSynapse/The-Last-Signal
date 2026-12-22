@@ -204,6 +204,8 @@ function Lab() {
       <pointLight position={[0, 2, -1.2]} color="#a583ff" intensity={taken ? 4 : 16} distance={8} />
       {/* sealed file */}
       <group position={[-2.4, 0, 0.6]} rotation={[0, 0.5, 0]}><Box position={[0, 0.5, 0]} size={[0.9, 1, 0.55]} color="#40405a" /><Box position={[0, 1.03, 0]} size={[0.42, 0.05, 0.56]} color="#d8cdb4" metal={0} rough={1} rotation={[0, 0.2, 0]} /><Box position={[0.05, 1.065, 0]} size={[0.2, 0.012, 0.12]} color="#b5362f" metal={0} rotation={[0, 0.2, 0]} /></group>
+      {/* Varga's locked notebook */}
+      <group position={[1.5, 0, 1]} rotation={[0, -0.3, 0]}><Box position={[0, 0.48, 0]} size={[0.5, 0.96, 0.4]} color="#40405a" /><Box position={[0, 0.99, 0]} size={[0.34, 0.06, 0.26]} color="#3b1f4a" metal={0.1} /><Box position={[0, 1.025, 0]} size={[0.05, 0.012, 0.27]} color="#c79a4e" metal={0.8} rough={0.3} /></group>
       {/* workbench */}
       <group position={[-4.3, 0, -2.3]} rotation={[0, 1, 0]}>
         <Box position={[0, 0.95, 0]} size={[2.4, 0.08, 0.9]} color="#4d4f68" /><Box position={[-1, 0.47, 0]} size={[0.1, 0.94, 0.8]} color="#2a2b3c" /><Box position={[1, 0.47, 0]} size={[0.1, 0.94, 0.8]} color="#2a2b3c" />

@@ -38,6 +38,8 @@ export const SIGNAL: Record<FragmentId, FragmentPuzzle> = {
 export const ECHO_AFTER_GAP: Partial<Record<FragmentId, Glyph>> = { 'fragment-3': '101001100' }
 export const FINAL_LINE = 'Wake, Seventh, and tell us what to say next.'
 export const LOCK_THRESHOLD = 0.93
+/** A ship that trusts you meets you halfway; a wary one makes you be exact. */
+export const lockNeeded = (resonance: number) => (resonance >= 4 ? 0.9 : resonance <= -2 ? 0.95 : LOCK_THRESHOLD)
 export const DECODER_POWER = 60
 
 const start = (freq: number, phase: number, gain: number): FragmentProgress => ({ freq, phase, gain, aligned: false, solved: false })

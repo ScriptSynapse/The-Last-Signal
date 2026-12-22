@@ -53,7 +53,9 @@ export function CameraRig({ room, motion }: { room: RoomDef; motion: boolean }) 
     if (exit) {
       t.set(exit.pos[0], 1.7, exit.pos[2]); p.copy(HOME).lerp(t, 0.72)
     } else if (spot) {
-      t.set(...spot.pos); p.copy(HOME).lerp(t, 0.42); p.y = Math.max(1.5, p.y)
+      const person = spot.id.startsWith('echo-')
+      t.set(...spot.pos); p.copy(HOME).lerp(t, person ? 0.52 : 0.42); p.y = person ? 1.75 : Math.max(1.5, p.y)
+      if (person) t.y = 0.15 // aim low, so they stand above the conversation instead of behind it
     } else p.copy(HOME)
     l.enter = Math.max(0, l.enter - dt * 0.9)
     if (motion) pos.current.lerp(p, 1 - Math.exp(-dt * (exit ? 2.6 : 3.2))); else pos.current.copy(p)

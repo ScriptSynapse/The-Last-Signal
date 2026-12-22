@@ -6,7 +6,8 @@ import { ROOMS } from '@/data/rooms'
 import { EVENT_BY_ID } from '@/game/events/eventDefs'
 import { openThreads } from '@/game/evidence/board'
 import { CHAPTERS, currentChapter, nextObjective } from '@/game/missions/missions'
-import { hotspotState } from '@/game/systems/interactions'
+import { hotspotState, visibleHotspots } from '@/game/systems/interactions'
+import { BOND_TEXT, bond } from '@/game/narrative/memory'
 import { useTravel } from '@/hooks/useTravel'
 import { audio } from '@/services/audio'
 import { pickData, useGame } from '@/store/gameStore'
@@ -81,9 +82,10 @@ function ShipPanel() {
       <Section title="Ship systems">
         <div className="space-y-2.5"><Meter label="Power" value={g.ship.power} limit={cap} /><Meter label="Oxygen" value={g.ship.oxygen} /><Meter label="Hull integrity" value={g.ship.hull} warn={40} /><Meter label="Communications" value={g.ship.comms} /></div>
         <p className="mt-2 flex justify-between"><span className="text-mute">Reactor</span><span className={g.ship.reactor === 'online' ? 'text-signal' : 'text-amber'}>{{ dormant: 'Dormant', auxiliary: 'Auxiliary only', online: 'Online' }[g.ship.reactor]}</span></p>
+        {Object.keys(g.events.resolved).length > 0 && <p className="mt-1 text-violet">{BOND_TEXT[bond(d)]}.</p>}
       </Section>
       <Section title={`In this room`}>
-        <ul>{room.hotspots.map((h) => { const s = hotspotState(d, room.id, h.id); return (
+        <ul>{visibleHotspots(d, room.id).map((h) => { const s = hotspotState(d, room.id, h.id); return (
           <li key={h.id}><button onClick={() => use(h.id)} className={`flex min-h-[34px] w-full items-center gap-2.5 px-2 text-left transition-colors hover:bg-steel ${s === 'done' ? 'text-mute' : ''}`}>
             <i className={`h-[8px] w-[8px] shrink-0 rotate-45 border ${s === 'new' ? 'border-signal bg-signal' : s === 'blocked' ? 'border-amber' : 'border-mute/60'}`} /><span className="flex-1 truncate">{h.label}</span><span className="text-[13px] text-mute">{s === 'blocked' ? 'Not ready' : h.verb}</span>
           </button></li>) })}</ul>

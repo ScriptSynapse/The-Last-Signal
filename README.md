@@ -2,7 +2,7 @@
 
 A sci-fi investigation game for the browser. You wake aboard the *Eridu*, a vessel nobody built. Its six-person survey team is gone, its systems are failing, and something on board is still transmitting.
 
-Six 3D rooms, 18 pieces of evidence, six deductions, seven emergencies and three endings. No accounts, no paid APIs, no downloaded art or audio: every model, texture and sound is generated in code.
+Six 3D rooms, 20 pieces of evidence, six deductions, seven emergencies, six crew echoes, three optional security puzzles and three endings that change with how you behaved. No accounts, no paid APIs, no downloaded art or audio: every model, texture and sound is generated in code.
 
 ## Run it
 
@@ -10,7 +10,7 @@ Needs Node 20.19 or newer.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:3000
 ```
 
 | Command | What it does |
@@ -55,6 +55,16 @@ tests/                  unit and e2e
 
 **Adding things.** A new object needs an entry in `data/rooms.ts`, and a handler and state in `systems/interactions.ts`. A new emergency is one entry in `events/eventDefs.ts`. Unit tests fail if a hotspot has no handler, a door is one-way, or an event has no choice that is always available.
 
+**The ship remembers.** `game/narrative/memory.ts` turns past choices into later scenes, a rescue, easier or harder signal tuning, different ending lines, and the "What the ship remembers of you" list. Tests check that every event choice has a memory.
+
+**Security puzzles** (`game/puzzles/cyber.ts`) are fictional but use real defensive ideas, and each explains its idea when solved:
+
+| Puzzle | Where | Concept |
+| --- | --- | --- |
+| Audit console | Bridge | Log analysis: password guessing and impossible travel |
+| Locked notebook | Laboratory | Vigenere cipher and why repeating keys are weak |
+| Permission table | Communications | Principle of least privilege |
+
 **No dead ends.** Running out of air causes a blackout, not a game over. Hull never drops below 15%. Power can always be restored from the reactor or the terminal. A test lets every emergency time out and checks that all three endings are still reachable.
 
 **Saves** live in `localStorage` with a version number, step-by-step migrations and field-by-field validation. An unreadable save is set aside and reported, never loaded or silently deleted.
@@ -75,5 +85,7 @@ tests/                  unit and e2e
 4. Reactor: core cradle, resonance tap. Terminal: `ACCESS COMMS ANTIPHON`. Communications: headset, buffer, antenna, decoder.
 5. Terminal: `ACCESS CONTAINMENT SEVENTH`. Containment: suit, lights, second cradle. On the board, connect: registry + corridor camera, registry + cradle residue, seventh cradle + transmission. Each ending also needs one of: commander + engineer, journal + ANTIPHON, Yun + fragment III.
 6. Containment: the empty place. If power is under 60%, use `REACTOR REBALANCE`.
+
+Side files: audit console, 02:13 `nair` OK, then 02:14 sleep monitor, then 02:31 `varga` leaving. Notebook key: `LUCIA`. Permission table: everyone reads logs; the commander also opens doors and sends messages; the engineer also changes the reactor; nothing else. Speak to all six echoes for an extra line in every ending.
 
 </details>

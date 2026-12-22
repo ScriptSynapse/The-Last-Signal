@@ -3,7 +3,7 @@ import { Dialog } from '@/components/common/Dialog'
 import { Glyph } from '@/components/common/Glyph'
 import { Transcript } from '@/components/common/Transcript'
 import { EVIDENCE } from '@/data/evidence'
-import { ECHO_AFTER_GAP, FINAL_LINE, LOCK_THRESHOLD, SIGNAL, lockStrength, waveAt } from '@/game/puzzles/signal'
+import { ECHO_AFTER_GAP, FINAL_LINE, SIGNAL, lockNeeded, lockStrength, waveAt } from '@/game/puzzles/signal'
 import { decoderBlocker } from '@/game/systems/decoder'
 import { audio } from '@/services/audio'
 import { pickData, useGame } from '@/store/gameStore'
@@ -47,6 +47,7 @@ export function Decoder() {
   const [note, setNote] = useState('')
   useEffect(() => { setTune({ freq: f.freq, phase: f.phase, gain: f.gain }) }, [id, f.freq, f.phase, f.gain])
   useEffect(() => { audio.loop('signal', block ? 0 : 0.4); return () => audio.loop('signal', 0) }, [!block])
+  const need = lockNeeded(g.player.resonance)
   const s = lockStrength(id, tune), solved = FRAGMENT_IDS.filter((x) => g.puzzles.signal[x].solved).length
   if (g.puzzles.decoded) return (
     <Dialog title="Transmission decoded" sub="Source: aboard this vessel. Speaker: you." width="max-w-3xl" fill={false}>
@@ -59,9 +60,9 @@ export function Decoder() {
         <div className="mx-auto max-w-4xl">
           <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Fragments">{FRAGMENT_IDS.map((x, i) => { const p = g.puzzles.signal[x], got = !!g.evidence.found[x]; return <button key={x} role="tab" aria-selected={x === id} disabled={!got} onClick={() => { setId(x); setNote('') }} className={`btn flex-col !gap-0 ${x === id ? '!bg-plasma/50' : ''}`}><span>Fragment {i + 1}</span><span className="text-[13px] text-mute">{!got ? 'Not found' : p.solved ? 'Decoded' : p.aligned ? 'Carrier locked' : 'Out of tune'}</span></button> })}</div>
           <Scope id={id} tuning={tune} locked={f.aligned} />
-          <div className="mt-2 flex items-center gap-3"><span className="text-mute">Match</span><div className="relative h-2 flex-1 bg-void"><div className="h-full" style={{ width: `${s * 100}%`, background: s >= LOCK_THRESHOLD ? '#20dccb' : '#8058d8' }} /><i className="absolute -top-1 h-4 w-[2px] bg-amber" style={{ left: `${LOCK_THRESHOLD * 100}%` }} /></div><span className="w-12 text-right tabular-nums">{Math.round(s * 100)}%</span></div>
+          <div className="mt-2 flex items-center gap-3"><span className="text-mute">Match</span><div className="relative h-2 flex-1 bg-void"><div className="h-full" style={{ width: `${s * 100}%`, background: s >= need ? '#20dccb' : '#8058d8' }} /><i className="absolute -top-1 h-4 w-[2px] bg-amber" style={{ left: `${need * 100}%` }} /></div><span className="w-12 text-right tabular-nums">{Math.round(s * 100)}%</span></div>
           {!f.aligned && !f.solved && <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">{DIALS.map(([k, label], i) => <label key={k} className="block"><span className="flex justify-between"><span>{label}</span><span className="tabular-nums text-signal">{tune[k]}</span></span><input type="range" min={0} max={100} value={tune[k]} data-autofocus={i === 0 || undefined} onChange={(e) => setTune({ ...tune, [k]: +e.target.value })} /></label>)}
-            <div className="flex flex-wrap items-center gap-4 sm:col-span-3"><button className="btn btn-main" onClick={() => setNote(lock(id, tune) ? 'Carrier locked. Now finish the pattern.' : 'Too much drift. Bring your cyan wave onto the violet one.')}>Lock carrier</button><p role="status" className="font-prose text-mute">{note || 'Move your cyan wave until it covers the violet one.'}</p></div></div>}
+            <div className="flex flex-wrap items-center gap-4 sm:col-span-3"><button className="btn btn-main" onClick={() => setNote(lock(id, tune) ? 'Carrier locked. Now finish the pattern.' : 'Too much drift. Bring your cyan wave onto the violet one.')}>Lock carrier</button><p role="status" className="font-prose text-mute">{note || (need < 0.93 ? 'Move your cyan wave onto the violet one. It seems to lean toward you.' : need > 0.93 ? 'Move your cyan wave onto the violet one. It keeps pulling away, so be exact.' : 'Move your cyan wave until it covers the violet one.')}</p></div></div>}
           {f.aligned && !f.solved && <div className="mt-5"><p className="font-prose">Which figure is missing? <span className="text-violet">{SIGNAL[id].rule}</span></p>
             <div className="my-4 flex flex-wrap items-center gap-2">{SIGNAL[id].sequence.map((b, i) => <Glyph key={i} bits={b} />)}<Glyph bits={null} />{ECHO_AFTER_GAP[id] && <Glyph bits={ECHO_AFTER_GAP[id]!} />}</div>
             <div className="flex flex-wrap gap-3">{SIGNAL[id].options.map((b, i) => <button key={b} className="p-1 ring-1 ring-mute/30 hover:ring-2 hover:ring-signal" aria-label={`Option ${i + 1}`} onClick={() => { const ok = answer(id, i); setNote(ok ? '' : 'That figure broke the pattern, and the carrier slipped.'); if (ok) { const nx = FRAGMENT_IDS.find((x) => x !== id && g.evidence.found[x] && !g.puzzles.signal[x].solved); if (nx) setTimeout(() => setId(nx), 1500) } }}><Glyph bits={b} size={64} /></button>)}</div></div>}

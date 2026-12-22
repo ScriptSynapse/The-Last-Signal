@@ -59,7 +59,7 @@ export const useUI = create<UIStore>()((set, get) => ({
   webgl: hasWebGL(), settings: loadSettings(), archiveItem: null,
   goto: (stage) => set({ stage, overlay: null, back: null, cards: [], toasts: [], travel: null, focus: null, beat: 0 }),
   open: (overlay, back = null) => { audio.play('click'); set({ overlay, back }) },
-  close: () => { audio.play('click'); audio.stopSpeech(); set((s) => ({ overlay: s.back, back: null })) },
+  close: () => { audio.play('click'); audio.stopSpeech(); set((s) => ({ overlay: s.back, back: null, focus: s.back ? s.focus : null })) },
   dismissCard: () => { audio.play('click'); audio.stopSpeech(); set((s) => ({ cards: s.cards.slice(1), focus: null })) },
   toast: (text, sev = 'info') => {
     const id = nextToast++

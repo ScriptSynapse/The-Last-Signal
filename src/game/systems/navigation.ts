@@ -1,5 +1,6 @@
 import type { GameData, RoomId } from '@/types/game'
 import type { Ctx } from '@/game/engine/context'
+import { reactOnEntry } from '@/game/narrative/memory'
 import { ROOMS } from '@/data/rooms'
 
 export const connected = (from: RoomId, to: RoomId) => ROOMS[from].exits.some((e) => e.to === to)
@@ -35,5 +36,6 @@ export function enterRoom(c: Ctx, room: RoomId): boolean {
     c.d.player.visited.push(room)
     c.log(`Location discovered: ${ROOMS[room].name}`, 'info')
   }
+  reactOnEntry(c)
   return true
 }

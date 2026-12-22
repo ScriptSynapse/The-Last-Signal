@@ -5,6 +5,7 @@ import { flow, rotate, CONDUIT_SOLUTION } from '@/game/puzzles/conduits'
 import { SIGNAL } from '@/game/puzzles/signal'
 import { connectEvidence } from '@/game/evidence/board'
 import { resolveEvent } from '@/game/events/eventEngine'
+import { answerEcho } from '@/game/systems/sidefiles'
 import { answerPattern, lockFragment } from '@/game/systems/decoder'
 import { interact } from '@/game/systems/interactions'
 import { enterRoom } from '@/game/systems/navigation'
@@ -25,6 +26,7 @@ export class Player {
   }
   use(...ids: string[]) { ids.forEach((id) => this.do((c) => interact(c, id))); return this }
   go(room: RoomId) { if (!this.do((c) => enterRoom(c, room))) throw new Error(`Cannot reach ${room}`); return this }
+  speak(id: string, reply: string) { this.do((c) => answerEcho(c, id, reply)); return this }
   type(cmd: string) { return this.do((c) => runCommand(c, cmd)) }
   conduits() {
     this.do((c) => {
@@ -46,6 +48,7 @@ export class Player {
     for (const id of FRAGMENT_IDS) { this.do((c) => lockFragment(c, id, SIGNAL[id].target)); this.do((c) => answerPattern(c, id, SIGNAL[id].answer)) }
     this.type('ACCESS CONTAINMENT SEVENTH')
     this.go('containment').use('okoro-tape', 'imprints', 'schematic')
+    this.do((c) => { c.find('audit-trail'); c.find('varga-note') })
     for (const x of DEDUCTIONS) this.do((c) => connectEvidence(c, ...x.pair))
     return this
   }

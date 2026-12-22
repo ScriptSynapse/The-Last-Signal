@@ -1,7 +1,7 @@
 import type { FragmentId, GameData, Tuning } from '@/types/game'
 import { FRAGMENT_IDS } from '@/types/game'
 import type { Ctx } from '@/game/engine/context'
-import { DECODER_POWER, LOCK_THRESHOLD, SIGNAL, lockStrength } from '@/game/puzzles/signal'
+import { DECODER_POWER, SIGNAL, lockNeeded, lockStrength } from '@/game/puzzles/signal'
 
 export function decoderBlocker(d: GameData): string | null {
   if (d.puzzles.decoded) return null
@@ -14,7 +14,7 @@ export function lockFragment(c: Ctx, id: FragmentId, t: Tuning): boolean {
   if (decoderBlocker(c.d) || !c.d.evidence.found[id]) return false
   const f = c.d.puzzles.signal[id]
   Object.assign(f, t)
-  f.aligned = lockStrength(id, t) >= LOCK_THRESHOLD
+  f.aligned = lockStrength(id, t) >= lockNeeded(c.d.player.resonance)
   c.sound(f.aligned ? 'success' : 'error')
   if (f.aligned) c.log(`Carrier locked: ${id.replace('fragment-', 'fragment ')}`, 'signal')
   return f.aligned

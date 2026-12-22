@@ -36,6 +36,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: 'helm', label: 'Registry console', verb: 'Read', pos: [1.6, 1.25, -1.3] },
       { id: 'viewport', label: 'Forward viewport', verb: 'Look out', pos: [0, 3.1, -6.5] },
       { id: 'bridge-terminal', label: 'System terminal', verb: 'Use', pos: [3.6, 1.35, 1.4] },
+      { id: 'audit', label: 'Audit console', verb: 'Analyse', pos: [-4.2, 1.35, -2.5] },
+      { id: 'echo-okoro', label: 'Echo of Okoro', verb: 'Speak to', pos: [2.5, 2.05, -0.1] },
     ],
   },
   reactor: {
@@ -51,6 +53,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: 'reyes-log', label: "Engineer's slate", verb: 'Read', pos: [2.5, 1.15, 0.6] },
       { id: 'canister', label: 'Emergency locker', verb: 'Open', pos: [3.9, 1.5, 1.9] },
       { id: 'tap', label: 'Resonance tap', verb: 'Listen', pos: [-4.7, 2.7, -2.6] },
+      { id: 'echo-reyes', label: 'Echo of Reyes', verb: 'Speak to', pos: [-1.6, 2.05, -0.9] },
     ],
   },
   quarters: {
@@ -67,6 +70,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: 'locker', label: "Dahl's locker", verb: 'Open', pos: [3.1, 1.7, -2.4] },
       { id: 'reyes-tape', label: 'Tape player', verb: 'Play', pos: [0.5, 1.15, -1.1] },
       { id: 'scrubber', label: 'Air scrubber', verb: 'Run', pos: [2.9, 1.0, 0.9] },
+      { id: 'echo-nair', label: 'Echo of Nair', verb: 'Speak to', pos: [-1.35, 1.95, -1.8] },
     ],
   },
   lab: {
@@ -83,6 +87,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: 'analyser', label: 'Sample analyser', verb: 'Use', pos: [3.0, 1.35, 0.3] },
       { id: 'regulator', label: 'Hidden case', verb: 'Open', pos: [3.9, 0.7, -2.4] },
       { id: 'spectrograph', label: 'Spectrograph', verb: 'Use', pos: [1.8, 1.8, -3.6] },
+      { id: 'notebook', label: 'Locked notebook', verb: 'Decipher', pos: [1.5, 1.1, 1.1] },
+      { id: 'echo-varga', label: 'Echo of Varga', verb: 'Speak to', pos: [-1.9, 2, -0.8] },
     ],
   },
   comms: {
@@ -97,6 +103,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: 'buffer', label: 'Array buffer', verb: 'Extract', pos: [-3.3, 1.7, -2.6] },
       { id: 'decoder', label: 'Signal decoder', verb: 'Operate', pos: [0, 1.4, -0.4] },
       { id: 'antenna', label: 'Long-range antenna', verb: 'Align', pos: [2.8, 2.6, -2.8] },
+      { id: 'permissions', label: 'Permission table', verb: 'Review', pos: [1.05, 1.62, -0.45] },
+      { id: 'echo-yun', label: 'Echo of Yun', verb: 'Speak to', pos: [1.9, 1.98, 0.7] },
     ],
   },
   containment: {
@@ -112,6 +120,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: 'schematic', label: 'Second cradle', verb: 'Examine', pos: [2.6, 1.0, 0.2] },
       { id: 'membrane', label: 'Breathing membrane', verb: 'Touch', pos: [3.9, 2.4, -1.6] },
       { id: 'lattice', label: 'The empty place', verb: 'Stand before', pos: [0.6, 2.1, -4.6] },
+      { id: 'echo-dahl', label: 'Echo of Dahl', verb: 'Speak to', pos: [-1.2, 2.15, -0.6] },
     ],
   },
 }

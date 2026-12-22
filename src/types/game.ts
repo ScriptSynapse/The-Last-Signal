@@ -4,7 +4,7 @@ export type RoomId = (typeof ROOM_IDS)[number]
 export const EVIDENCE_IDS = [
   'okoro-log', 'manifest', 'ship-clock', 'reyes-log', 'nair-journal', 'dahl-footage', 'reyes-tape', 'antiphon',
   'shard', 'cradle-sample', 'yun-audio', 'fragment-1', 'fragment-2', 'fragment-3', 'transmission',
-  'okoro-tape', 'imprints', 'schematic',
+  'okoro-tape', 'imprints', 'schematic', 'audit-trail', 'varga-note',
 ] as const
 export type EvidenceId = (typeof EVIDENCE_IDS)[number]
 export type EvidenceCategory =
@@ -77,7 +77,7 @@ export interface GameData {
   ending: EndingState
 }
 
-export type ScreenId = 'archive' | 'board' | 'terminal' | 'decoder' | 'inventory' | 'map' | 'missions' | 'conduits' | 'decision' | 'pause' | 'settings'
+export type ScreenId = 'archive' | 'board' | 'terminal' | 'decoder' | 'inventory' | 'map' | 'missions' | 'conduits' | 'decision' | 'echo' | 'audit' | 'cipher' | 'access' | 'pause' | 'settings'
 
 /** One-shot effects the engine asks the shell (UI/audio) to perform. Never saved. */
 export type Fx =
