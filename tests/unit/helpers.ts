@@ -5,13 +5,17 @@ import { flow, rotate, CONDUIT_SOLUTION } from '@/game/puzzles/conduits'
 import { SIGNAL } from '@/game/puzzles/signal'
 import { connectEvidence } from '@/game/evidence/board'
 import { resolveEvent } from '@/game/events/eventEngine'
+import { answerCheck, submitFirewall, submitPhish, submitResponse } from '@/game/systems/training'
+import { ACCESS_GOAL, AUDIT_STEPS, CIPHER_KEY, FIREWALL_ANSWER, MAILS, STEPS } from '@/game/puzzles/cyber'
+import { CASE_BY_ID } from '@/data/cases'
+import { applyAccess, flagAudit, tryKey } from '@/game/systems/sidefiles'
 import { answerEcho } from '@/game/systems/sidefiles'
 import { answerPattern, lockFragment } from '@/game/systems/decoder'
 import { interact } from '@/game/systems/interactions'
 import { enterRoom } from '@/game/systems/navigation'
 import { runCommand } from '@/game/systems/terminal'
 import { DEDUCTIONS } from '@/data/evidence'
-import { FRAGMENT_IDS, type EventId, type GameData, type RoomId } from '@/types/game'
+import { FRAGMENT_IDS, type CaseId, type EventId, type GameData, type RoomId } from '@/types/game'
 
 /** Drives the real engine the way a player would, answering each event with the given choice. */
 export class Player {
@@ -27,6 +31,18 @@ export class Player {
   use(...ids: string[]) { ids.forEach((id) => this.do((c) => interact(c, id))); return this }
   go(room: RoomId) { if (!this.do((c) => enterRoom(c, room))) throw new Error(`Cannot reach ${room}`); return this }
   speak(id: string, reply: string) { this.do((c) => answerEcho(c, id, reply)); return this }
+  solve(...ids: CaseId[]) {
+    for (const id of ids) {
+      if (id === 'phish') this.do((c) => submitPhish(c, Object.fromEntries(MAILS.map((m) => [m.id, { fake: m.fake, reason: m.reason }]))))
+      if (id === 'firewall') this.do((c) => submitFirewall(c, FIREWALL_ANSWER))
+      if (id === 'audit') AUDIT_STEPS.forEach((s) => this.do((c) => flagAudit(c, s.answer)))
+      if (id === 'cipher') this.do((c) => tryKey(c, CIPHER_KEY))
+      if (id === 'access') this.do((c) => applyAccess(c, ACCESS_GOAL))
+      if (id === 'response') this.do((c) => submitResponse(c, STEPS.map((s) => s.id)))
+      this.do((c) => answerCheck(c, id, CASE_BY_ID[id].check.answer))
+    }
+    return this
+  }
   type(cmd: string) { return this.do((c) => runCommand(c, cmd)) }
   conduits() {
     this.do((c) => {
@@ -48,7 +64,7 @@ export class Player {
     for (const id of FRAGMENT_IDS) { this.do((c) => lockFragment(c, id, SIGNAL[id].target)); this.do((c) => answerPattern(c, id, SIGNAL[id].answer)) }
     this.type('ACCESS CONTAINMENT SEVENTH')
     this.go('containment').use('okoro-tape', 'imprints', 'schematic')
-    this.do((c) => { c.find('audit-trail'); c.find('varga-note') })
+    this.solve('phish', 'firewall', 'audit', 'cipher', 'access', 'response')
     for (const x of DEDUCTIONS) this.do((c) => connectEvidence(c, ...x.pair))
     return this
   }

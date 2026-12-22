@@ -97,6 +97,7 @@ function Reactor() {
         <mesh position={[0, 0.83, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.28, 0.06, 8, 24]} /><Glow color={cool} intensity={1.4} always /></mesh>
         {stage === 'online' && <Spin position={[0, 1.1, 0]} speed={[0, 2, 0]}><mesh><octahedronGeometry args={[0.18]} /><Glow color="#aef4ff" intensity={2.4} /></mesh></Spin>}
       </group>
+      <Console position={[1.75, 0, -1.35]} rotation={[0, -0.25, 0]} kind="grid" color="#20DCCB" seed={61} w={0.95} />
       {/* engineer's perch */}
       <group position={[2.5, 0, 0.5]} rotation={[0, -0.4, 0]}>
         <Box position={[0, 0.45, 0]} size={[0.9, 0.9, 0.6]} color="#4a3d2a" /><Box position={[0, 0.93, 0]} size={[1, 0.05, 0.7]} color="#5b5244" />
@@ -165,6 +166,7 @@ function Quarters() {
         <Box position={[0, 0.89, 0]} size={[0.42, 0.16, 0.26]} color="#2a2522" /><mesh position={[-0.09, 0.92, 0.135]}><circleGeometry args={[0.05, 14]} /><Glow color="#ffb877" intensity={1.2} /></mesh><mesh position={[0.09, 0.92, 0.135]}><circleGeometry args={[0.05, 14]} /><Glow color="#ffb877" intensity={1.2} /></mesh>
         {[0.3, 1.6, 2.9, 4.2, 5.4].map((a) => <mesh key={a} position={arc(1.4, a, 0.25)}><cylinderGeometry args={[0.2, 0.2, 0.5, 14]} /><meshStandardMaterial color="#3d3530" roughness={0.8} /></mesh>)}
       </group>
+      <Console position={[-1.9, 0, 1.75]} rotation={[0, 0.35, 0]} kind="text" color="#E5A64D" seed={63} w={1} />
       {/* lockers */}
       {[0, 1, 2, 3].map((i) => <group key={i} position={[3.7, 0, -1.7 - i * 0.85]}><Box position={[0, 1.1, 0]} size={[0.7, 2.2, 0.78]} color={i === 1 ? '#4a5a55' : '#46423d'} /><Box position={[-0.36, 1.2, 0.25]} size={[0.03, 0.25, 0.05]} color="#b9b2a2" />{i === 1 && <mesh position={[-0.36, 1.75, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.35, 0.1]} /><meshStandardMaterial color="#e6d9b8" /></mesh>}</group>)}
       {/* scrubber */}
@@ -336,6 +338,7 @@ function Containment() {
         <pointLight position={[0.3, 1.6, 1.2]} color="#ffd9b0" intensity={5} distance={4} />
       </group>
       <Cradle position={[2.7, 0, 0]} rotation={[0, -0.5, 0]} open={false} color="#8058D8" />
+      <Console position={[1.3, 0, 1.25]} rotation={[0, -0.15, 0]} kind="graph" color="#EF5350" seed={65} w={0.95} />
       {/* breathing membrane */}
       <group position={[4.2, 0, -1.9]} rotation={[0, -0.6, 0]}><Horn points={[[-0.7, 0, 0], [-1, 1.6, 0], [-0.55, 3.1, 0], [0.1, 3.5, 0.1]]} r={0.2} tip={0.05} color="#2a1a22" /><Horn points={[[0.7, 0, 0], [1, 1.6, 0], [0.55, 3.1, 0], [-0.1, 3.5, 0.1]]} r={0.2} tip={0.05} color="#2a1a22" /><mesh ref={membrane} position={[0, 2.1, 0]} scale={[1, 1, 0.32]}><sphereGeometry args={[0.8, 34, 24]} /><Plating color="#5a2a3c" repeat={[2, 2]} rough={0.3} metal={0.25} bump={5} emissive="#7a2f4c" emissiveIntensity={0.16} /></mesh></group>
       <Glyphs position={[-6.2, 3.4, -5]} rotation={[0, 0.8, 0]} seed={101} count={9} size={0.5} vertical color="#EF5350" always intensity={1.2} /><Glyphs position={[6.8, 3.4, -5.4]} rotation={[0, -0.8, 0]} seed={117} count={9} size={0.5} vertical color="#EF5350" always intensity={1.2} />

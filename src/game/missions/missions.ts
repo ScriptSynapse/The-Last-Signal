@@ -21,6 +21,8 @@ export const CHAPTERS: Chapter[] = [
     n: 2, title: 'The vessel', brief: 'The ship is starving. Feed it enough to see by.',
     objectives: [
       { id: 'aux', text: 'Restore auxiliary power', hint: 'Reactor Chamber: turn the conduit tiles until the inlet reaches both outlets.', done: (d) => d.puzzles.conduitsSolved },
+      { id: 'case-phish', text: 'Case 1: find the fake messages', hint: 'Crew Quarters: the shared inbox. Check each sender, link and attachment.', done: flag('phish-solved') },
+      { id: 'case-firewall', text: 'Case 2: secure the reactor network', hint: 'Reactor Chamber: the control network console. The first matching rule wins.', done: flag('firewall-solved') },
       { id: 'footage', text: 'Find out where the crew went', hint: "Crew Quarters: Dahl's locker. It needs auxiliary power.", done: ev('dahl-footage') },
       { id: 'lab', text: 'Unlock the Research Laboratory', hint: "The code is written on the case in Dahl's locker. In the terminal: ACCESS LAB 096", done: (d) => d.player.unlocked.includes('lab') },
     ],
@@ -31,6 +33,8 @@ export const CHAPTERS: Chapter[] = [
       { id: 'antiphon', text: "Recover Varga's research", hint: 'Research Laboratory: the sealed file.', done: ev('antiphon') },
       { id: 'shard', text: 'Secure the artefact', hint: 'Research Laboratory: it is floating over the table.', done: ev('shard') },
       { id: 'sample', text: 'Analyse the cradle residue', hint: 'Take the swab kit from the Laboratory workbench, use it on the Bridge cradle, then bring the residue back to the analyser.', done: ev('cradle-sample') },
+      { id: 'case-audit', text: 'Case 3: find out who copied the scans', hint: 'Bridge: the audit console. Compare who, where and when.', done: flag('audit-solved') },
+      { id: 'case-cipher', text: 'Case 4: decipher Varga’s notebook', hint: 'Laboratory: the locked notebook. The key is a name you heard on a tape in the Crew Quarters.', done: flag('cipher-solved') },
       { id: 'regulator', text: 'Find the missing reactor part', hint: 'Research Laboratory: a hidden case on the right, near the floor.', done: flag('took-regulator') },
     ],
   },
@@ -39,6 +43,7 @@ export const CHAPTERS: Chapter[] = [
     objectives: [
       { id: 'main', text: 'Bring the main reactor online', hint: 'Reactor Chamber: seat the regulator in the core cradle.', done: (d) => d.ship.reactor === 'online' },
       { id: 'comms', text: 'Unlock the Communications Room', hint: 'With 60% power, use the terminal: ACCESS COMMS ANTIPHON', done: (d) => d.player.unlocked.includes('comms') },
+      { id: 'case-access', text: 'Case 5: take back the permissions', hint: 'Communications Room: the permission table. Follow the policy line by line.', done: flag('access-solved') },
       { id: 'fragments', text: 'Collect all three signal fragments', hint: 'Laboratory spectrograph (needs the shard), Reactor resonance tap (needs the main reactor), Communications array buffer.', done: (d) => ev('fragment-1')(d) && ev('fragment-2')(d) && ev('fragment-3')(d) },
       { id: 'decode', text: 'Decode the transmission', hint: 'Signal decoder (D). Tune each fragment until the waves overlap, then finish its pattern.', done: (d) => d.puzzles.decoded },
     ],
@@ -48,6 +53,7 @@ export const CHAPTERS: Chapter[] = [
     objectives: [
       { id: 'enter', text: 'Enter the Containment Chamber', hint: 'Terminal: ACCESS CONTAINMENT SEVENTH. Then go through the Laboratory or Communications.', done: (d) => d.player.visited.includes('containment') },
       { id: 'witness', text: 'Learn what became of the crew', hint: 'Containment Chamber: the suit, the six lights and the second cradle.', done: (d) => ev('okoro-tape')(d) && ev('imprints')(d) && ev('schematic')(d) },
+      { id: 'case-response', text: 'Case 6: respond to the breach', hint: 'Containment Chamber: the breach console. Confirm and contain before you clean.', done: flag('response-solved') },
       { id: 'd-crew', text: 'Prove that nobody left', hint: 'Investigation board (B): connect the crew registry with the corridor camera.', done: ded('nobody-left') },
       { id: 'd-you', text: 'Work out who you are', hint: 'Investigation board: connect the crew registry with the cradle residue.', done: ded('unlisted') },
       { id: 'd-signal', text: 'Work out who the signal was for', hint: 'Investigation board: connect the seventh cradle with the decoded transmission.', done: ded('made') },

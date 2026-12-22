@@ -1,5 +1,6 @@
 import type { GameData } from '@/types/game'
 import { CONDUIT_START } from '@/game/puzzles/conduits'
+import { createTraining } from '@/game/systems/training'
 import { signalStart } from '@/game/puzzles/signal'
 
 export const createInitialState = (seenEndings: GameData['ending']['seen'] = []): GameData => ({
@@ -11,4 +12,5 @@ export const createInitialState = (seenEndings: GameData['ending']['seen'] = [])
   puzzles: { conduits: [...CONDUIT_START], conduitsSolved: false, signal: signalStart(), decoded: false },
   events: { active: null, resolved: {}, log: [{ t: 0, msg: 'Cradle 07 opened from within. Emergency protocols active.', sev: 'warn' }] },
   ending: { reached: null, seen: [...seenEndings] },
+  training: createTraining(),
 })

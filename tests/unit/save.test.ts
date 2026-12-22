@@ -21,7 +21,7 @@ describe('save and load', () => {
   })
   it('migrates a version 1 save', () => {
     const d = createInitialState() as unknown as Record<string, Record<string, unknown>>
-    delete d.evidence.layout; delete d.evidence.misses; delete (d as Record<string, unknown>).ending
+    delete d.evidence.layout; delete d.evidence.misses; delete (d as Record<string, unknown>).ending; delete (d as Record<string, unknown>).training
     localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 1, savedAt: '', data: d }))
     const r = loadGame()
     expect(r.status).toBe('ok')

@@ -5,7 +5,7 @@ import { useGame } from '@/store/gameStore'
 const ARMS: [number, string][] = [[1, 'M50 50V0'], [2, 'M50 50H100'], [4, 'M50 50V100'], [8, 'M50 50H0']]
 const NAMES: [number, string][] = [[1, 'up'], [2, 'right'], [4, 'down'], [8, 'left']]
 export function Conduits() {
-  const tiles = useGame((s) => s.puzzles.conduits), solvedFlag = useGame((s) => s.puzzles.conduitsSolved), turn = useGame((s) => s.rotateConduit)
+  const tiles = useGame((s) => s.puzzles.conduits), solvedFlag = useGame((s) => s.puzzles.conduitsSolved), turn = useGame((s) => s.rotateConduit), fix = useGame((s) => s.fixConduit)
   const { live, outlets } = flow(tiles)
   return (
     <Dialog title="Conduit lattice" width="max-w-3xl" fill={false} sub={solvedFlag ? 'Auxiliary power restored. You can close this.' : 'Turn the tiles so the inlet on the left feeds both outlets on the right.'}>
@@ -19,6 +19,7 @@ export function Conduits() {
         <div className="grid" style={{ gridTemplateRows: `repeat(${ROWS},1fr)` }}>{Array.from({ length: ROWS }, (_, r) => { const k = OUTLETS.findIndex((o) => o.row === r); return <span key={r} className="flex items-center">{k >= 0 && <i className="h-4 w-full" title="Outlet" style={{ background: outlets[k] ? '#20dccb' : '#3a5561' }} />}</span> })}</div>
       </div>
       <p className="mt-4 text-center" role="status">{outlets.filter(Boolean).length} of 2 outlets powered</p>
+      {!solvedFlag && <div className="mt-3 flex flex-wrap items-center justify-center gap-4"><p className="max-w-sm font-prose text-mute">Click a tile to turn it. Pipes that carry power glow amber. Start at the left and follow the glow.</p><button className="btn" onClick={fix}>Fix one tile for me</button></div>}
     </Dialog>
   )
 }

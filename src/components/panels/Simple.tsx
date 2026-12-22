@@ -23,7 +23,7 @@ export function Inventory() {
   )
 }
 export function Missions() {
-  const g = useGame(), m = g.missions, f = g.player.flags, echoes = echoesHeard(pickData(g)), [hint, setHint] = useState<string | null>(null)
+  const g = useGame(), m = g.missions, echoes = echoesHeard(pickData(g)), [hint, setHint] = useState<string | null>(null)
   return (
     <Dialog title="Mission objectives" width="max-w-4xl">
       <ol className="space-y-5">{CHAPTERS.map((c) => { const locked = c.n > m.chapter; return (
@@ -31,8 +31,8 @@ export function Missions() {
           {!locked && <><p className="font-prose text-mute">{c.brief}</p><ul className="mt-2 space-y-1">{c.objectives.map((o) => { const done = m.done.includes(o.id); return (
             <li key={o.id} className="panel-flat px-3 py-2"><div className="flex items-center gap-3"><i className={`h-2 w-2 shrink-0 rotate-45 ${done ? 'bg-signal' : 'border border-amber'}`} /><span className={`flex-1 ${done ? 'text-mute' : ''}`}>{o.text}</span>{!done && <button className="px-2 py-1 text-signal hover:underline" aria-expanded={hint === o.id} onClick={() => setHint(hint === o.id ? null : o.id)}>{hint === o.id ? 'Hide hint' : 'Hint'}</button>}</div>{hint === o.id && !done && <p className="mt-1 pl-5 font-prose text-amber select-text">{o.hint}</p>}</li>) })}</ul></>}
         </li>) })}</ol>
-      <h3 className="mt-7 text-xl font-medium">Side files</h3><p className="font-prose text-mute">Not required. Each one changes something later.</p>
-      <ul className="mt-2 grid gap-1 pb-2">{([['Find out who copied the scans', 'Bridge: the audit console.', !!f['audit-solved']], ["Decipher Varga's notebook", 'Laboratory: the locked notebook.', !!f['cipher-solved']], ['Take away the lattice’s permissions', 'Communications: the permission table.', !!f['access-solved']], [`Speak with every echo (${echoes} of ${ECHOES.length})`, 'One person in each room, once the ship is ready to show them.', echoes === ECHOES.length]] as [string, string, boolean][]).map(([t, where, done]) => <li key={t} className="panel-flat flex flex-wrap items-center gap-x-3 px-3 py-2"><i className={`h-2 w-2 shrink-0 rotate-45 ${done ? 'bg-violet' : 'border border-violet'}`} /><span className={done ? 'text-mute' : ''}>{t}</span><span className="text-mute sm:ml-auto">{done ? 'Done' : where}</span></li>)}</ul>
+      <h3 className="mt-7 text-xl font-medium">Along the way</h3><p className="font-prose text-mute">Not required, but it changes how things end.</p>
+      <ul className="mt-2 grid gap-1 pb-2">{([[`Speak with every echo (${echoes} of ${ECHOES.length})`, 'One person in each room, once the ship is ready to show them.', echoes === ECHOES.length]] as [string, string, boolean][]).map(([t, where, done]) => <li key={t} className="panel-flat flex flex-wrap items-center gap-x-3 px-3 py-2"><i className={`h-2 w-2 shrink-0 rotate-45 ${done ? 'bg-violet' : 'border border-violet'}`} /><span className={done ? 'text-mute' : ''}>{t}</span><span className="text-mute sm:ml-auto">{done ? 'Done' : where}</span></li>)}</ul>
     </Dialog>
   )
 }
@@ -59,7 +59,7 @@ export function Pause() {
     <Dialog title="Paused" width="max-w-md" fill={false}>
       {ask ? <div><p className="font-prose text-lg">Reset all progress and start again from the cradle? Your current save will be replaced.</p><div className="mt-5 flex gap-3"><button className="btn btn-danger flex-1" onClick={() => { newGame(); goto('intro') }}>Reset and start over</button><button className="btn flex-1" data-autofocus onClick={() => setAsk(false)}>Keep playing</button></div></div>
         : <div className="grid gap-2.5"><button className="btn btn-main" data-autofocus onClick={close}>Resume</button><button className="btn" onClick={() => toast(save() ? 'Game saved' : 'This browser is blocking storage', 'good')}>Save game</button><button className="btn" onClick={() => open('settings', 'pause')}>Settings</button><button className="btn" onClick={() => { save(); goto('menu') }}>Save and quit to menu</button><button className="btn btn-danger" onClick={() => setAsk(true)}>Reset progress</button>
-          <dl className="mt-3 grid grid-cols-[auto_1fr_auto_1fr] gap-x-3 gap-y-1 text-mute">{[['E', 'Evidence'], ['B', 'Board'], ['T', 'Terminal'], ['D', 'Decoder'], ['I', 'Inventory'], ['M', 'Deck plan'], ['O', 'Objectives'], ['K', 'Save'], ['1–6', 'Go to room'], ['Esc', 'Close or pause']].map(([k, v]) => <div key={k} className="contents"><dt className="font-mono text-signal">{k}</dt><dd>{v}</dd></div>)}</dl></div>}
+          <dl className="mt-3 grid grid-cols-[auto_1fr_auto_1fr] gap-x-3 gap-y-1 text-mute">{[['E', 'Evidence'], ['B', 'Board'], ['T', 'Terminal'], ['D', 'Decoder'], ['F', 'Field notes'], ['I', 'Inventory'], ['M', 'Deck plan'], ['O', 'Objectives'], ['K', 'Save'], ['1–6', 'Go to room'], ['Esc', 'Close or pause']].map(([k, v]) => <div key={k} className="contents"><dt className="font-mono text-signal">{k}</dt><dd>{v}</dd></div>)}</dl></div>}
     </Dialog>
   )
 }
@@ -72,7 +72,7 @@ export function Settings({ onClose }: { onClose?: () => void }) {
     <Dialog title="Settings" width="max-w-xl" fill={false} onClose={onClose}>
       <Group title="Sound">{vol('master', 'Master')}{vol('effects', 'Effects')}{vol('ambience', 'Ambience')}<Toggle label="Mute everything" on={s.muted} set={(v) => set('muted', v)} /><Toggle label="Spoken recordings" note="Uses your browser's built-in voice where it has one. The transcript always shows." on={s.voice} set={(v) => set('voice', v)} /></Group>
       <Group title="Picture"><div className="my-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="3D quality">{(['high', 'low', 'off'] as Graphics[]).map((q) => <button key={q} role="radio" aria-checked={s.graphics === q} onClick={() => set('graphics', q as S['graphics'])} className={`btn ${s.graphics === q ? '!bg-plasma/70' : ''}`}>{{ high: 'High', low: 'Low', off: '3D off' }[q]}</button>)}</div><p className="text-[14px] text-mute">{webgl ? 'Low removes bloom and lowers resolution. With 3D off, every room is still fully playable from the lists.' : 'This browser cannot show 3D right now, so the game is running from the lists.'}</p><Toggle label="Motion effects" note="Camera movement, screen shake, flicker and glitches." on={s.motion} set={(v) => set('motion', v)} /></Group>
-      <Group title="Difficulty"><Toggle label="No time limits" note="Emergencies wait for you, and oxygen does not drain during them." on={s.relaxed} set={(v) => set('relaxed', v)} /></Group>
+      <Group title="Help"><Toggle label="Guide" note="Shows your next step, and adds help to the puzzles." on={s.guided} set={(v) => set('guided', v)} /><Toggle label="No time limits" note="Emergencies wait for you, and oxygen does not drain during them." on={s.relaxed} set={(v) => set('relaxed', v)} /></Group>
     </Dialog>
   )
 }

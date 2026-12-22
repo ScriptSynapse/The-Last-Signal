@@ -46,6 +46,10 @@ const HANDLERS: Record<string, Handler> = {
     if (c.d.puzzles.conduitsSolved) return c.card('Conduit lattice', 'Light runs steadily from the inlet to both outlets. You did that.')
     c.fx.push({ kind: 'open', screen: 'conduits' })
   },
+  firewall: (c) => {
+    if (!lit(c)) return c.card('Control network', 'The console that guards the reactor controls. It needs auxiliary power.')
+    c.fx.push({ kind: 'open', screen: 'firewall' })
+  },
   core: (c) => {
     const { ship } = c.d
     if (ship.reactor === 'dormant') return c.card('Core cradle', 'A socket the size of your forearm, empty, with tool marks around it. Someone took out the regulator. Even so, the auxiliary conduits on the left might carry enough to wake the ship.')
@@ -76,6 +80,10 @@ const HANDLERS: Record<string, Handler> = {
   berths: (c) => {
     c.flag('saw-berths')
     c.card('Six berths', 'Six names on six strips of tape. Six mugs. Six pairs of boots, lined up as though everyone had gone to bed.\n\nYou look for yours. You look twice.')
+  },
+  phish: (c) => {
+    if (!lit(c)) return c.card('Shared inbox', 'The crew’s shared message screen. It needs auxiliary power.')
+    c.fx.push({ kind: 'open', screen: 'phish' })
   },
   'nair-journal': (c) => c.read('nair-journal'),
   locker: (c) => {
@@ -142,6 +150,7 @@ const HANDLERS: Record<string, Handler> = {
   'okoro-tape': (c) => c.read('okoro-tape'),
   imprints: (c) => c.read('imprints'),
   schematic: (c) => c.read('schematic'),
+  response: (c) => c.fx.push({ kind: 'open', screen: 'response' }),
   membrane: (c) => {
     if (c.d.ship.oxygen >= 90) return c.card('Breathing membrane', 'It rises and falls in time with you. It has given you all the air you can hold.')
     if (cold(c.d)) {
@@ -201,7 +210,8 @@ export function hotspotState(d: GameData, room: RoomId, id: string): 'new' | 'bl
     case 'decoder': return d.puzzles.decoded ? 'done' : 'new'
     case 'antenna': return d.ship.comms >= 60 ? 'done' : d.ship.power < 60 ? 'blocked' : 'new'
     case 'membrane': return d.ship.oxygen < 60 ? 'new' : 'done'
-    case 'audit': return f['audit-solved'] ? 'done' : dark ? 'blocked' : 'new'
+    case 'response': return f['response-solved'] ? 'done' : 'new'
+    case 'audit': case 'phish': case 'firewall': return f[`${id}-solved`] ? 'done' : dark ? 'blocked' : 'new'
     case 'notebook': return f['cipher-solved'] ? 'done' : e['reyes-tape'] ? 'new' : 'blocked'
     case 'permissions': return f['access-solved'] ? 'done' : 'new'
     case 'lattice': return canDecide(d) ? 'new' : 'blocked'

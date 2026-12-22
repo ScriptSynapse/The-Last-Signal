@@ -37,9 +37,16 @@ function Scope({ id, tuning, locked }: { id: FragmentId; tuning: Tuning; locked:
   }, [motion])
   return <canvas ref={ref} className="block h-[230px] w-full sm:h-[270px]" role="img" aria-label={`Signal match ${Math.round(lockStrength(id, tuning) * 100)} percent`} />
 }
+/** Which way to move one dial, in plain words. */
+function steer(id: FragmentId, t: Tuning, k: keyof Tuning): { text: string; ok: boolean } {
+  let gap = SIGNAL[id].target[k] - t[k]
+  if (k === 'phase' && Math.abs(gap) > 50) gap -= Math.sign(gap) * 100
+  return Math.abs(gap) <= 2 ? { text: 'Good, leave it', ok: true } : { text: `${gap > 0 ? 'Move right' : 'Move left'}${Math.abs(gap) > 15 ? '' : ', just a little'}`, ok: false }
+}
 const DIALS: [keyof Tuning, string][] = [['freq', 'Frequency'], ['phase', 'Phase'], ['gain', 'Gain']]
 
 export function Decoder() {
+  const guided = useUI((s) => s.settings.guided)
   const g = useGame(), { lock, answer } = g, block = decoderBlocker(pickData(g)), have = FRAGMENT_IDS.filter((id) => g.evidence.found[id])
   const [id, setId] = useState<FragmentId>(have.find((x) => !g.puzzles.signal[x].solved) ?? have[0] ?? 'fragment-1')
   const f = g.puzzles.signal[id]
@@ -61,7 +68,7 @@ export function Decoder() {
           <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Fragments">{FRAGMENT_IDS.map((x, i) => { const p = g.puzzles.signal[x], got = !!g.evidence.found[x]; return <button key={x} role="tab" aria-selected={x === id} disabled={!got} onClick={() => { setId(x); setNote('') }} className={`btn flex-col !gap-0 ${x === id ? '!bg-plasma/50' : ''}`}><span>Fragment {i + 1}</span><span className="text-[13px] text-mute">{!got ? 'Not found' : p.solved ? 'Decoded' : p.aligned ? 'Carrier locked' : 'Out of tune'}</span></button> })}</div>
           <Scope id={id} tuning={tune} locked={f.aligned} />
           <div className="mt-2 flex items-center gap-3"><span className="text-mute">Match</span><div className="relative h-2 flex-1 bg-void"><div className="h-full" style={{ width: `${s * 100}%`, background: s >= need ? '#20dccb' : '#8058d8' }} /><i className="absolute -top-1 h-4 w-[2px] bg-amber" style={{ left: `${need * 100}%` }} /></div><span className="w-12 text-right tabular-nums">{Math.round(s * 100)}%</span></div>
-          {!f.aligned && !f.solved && <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">{DIALS.map(([k, label], i) => <label key={k} className="block"><span className="flex justify-between"><span>{label}</span><span className="tabular-nums text-signal">{tune[k]}</span></span><input type="range" min={0} max={100} value={tune[k]} data-autofocus={i === 0 || undefined} onChange={(e) => setTune({ ...tune, [k]: +e.target.value })} /></label>)}
+          {!f.aligned && !f.solved && <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">{DIALS.map(([k, label], i) => <label key={k} className="block"><span className="flex justify-between"><span>{label}</span><span className="tabular-nums text-signal">{tune[k]}</span></span><input type="range" min={0} max={100} value={tune[k]} data-autofocus={i === 0 || undefined} onChange={(e) => setTune({ ...tune, [k]: +e.target.value })} />{guided && (() => { const s = steer(id, tune, k); return <span className={`block text-[14px] ${s.ok ? 'text-signal' : 'text-amber'}`}>{s.text}</span> })()}</label>)}
             <div className="flex flex-wrap items-center gap-4 sm:col-span-3"><button className="btn btn-main" onClick={() => setNote(lock(id, tune) ? 'Carrier locked. Now finish the pattern.' : 'Too much drift. Bring your cyan wave onto the violet one.')}>Lock carrier</button><p role="status" className="font-prose text-mute">{note || (need < 0.93 ? 'Move your cyan wave onto the violet one. It seems to lean toward you.' : need > 0.93 ? 'Move your cyan wave onto the violet one. It keeps pulling away, so be exact.' : 'Move your cyan wave until it covers the violet one.')}</p></div></div>}
           {f.aligned && !f.solved && <div className="mt-5"><p className="font-prose">Which figure is missing? <span className="text-violet">{SIGNAL[id].rule}</span></p>
             <div className="my-4 flex flex-wrap items-center gap-2">{SIGNAL[id].sequence.map((b, i) => <Glyph key={i} bits={b} />)}<Glyph bits={null} />{ECHO_AFTER_GAP[id] && <Glyph bits={ECHO_AFTER_GAP[id]!} />}</div>

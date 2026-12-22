@@ -1,8 +1,11 @@
 import type { EndingId, GameData } from '@/types/game'
 import type { Ctx } from '@/game/engine/context'
+import { ROOMS } from '@/data/rooms'
 import { DEDUCTIONS, EVIDENCE } from '@/data/evidence'
 import { echoesHeard, ECHOES } from '@/data/echoes'
 import { bond, cold, warm, type Bond } from '@/game/narrative/memory'
+import { CASES, casesDone } from '@/data/cases'
+import { MAX_SCORE, totalScore } from '@/game/systems/training'
 import { EVENTS } from '@/game/events/eventDefs'
 
 export interface Requirement { text: string; met: boolean }
@@ -17,7 +20,8 @@ export interface EndingDef {
 }
 const knows = (d: GameData, id: GameData['evidence']['deductions'][number]) => {
   const def = DEDUCTIONS.find((x) => x.id === id)!
-  return { text: `Deduction: ${def.title}`, met: d.evidence.deductions.includes(id) }
+  const met = d.evidence.deductions.includes(id), [a, b] = def.pair.map((e) => `"${EVIDENCE[e].name}"${d.evidence.found[e] ? '' : ` (look in the ${ROOMS[EVIDENCE[e].room].name})`}`)
+  return { text: met ? `You worked out: ${def.title}` : `On the board, connect ${a} with ${b}`, met }
 }
 /** Earned by speaking with every echo. */
 const chorus = (d: GameData, line: string) => (echoesHeard(d) === ECHOES.length ? [line] : [])
@@ -112,9 +116,9 @@ export function missionStats(d: GameData): [string, string][] {
     ['Evidence recovered', `${Object.keys(d.evidence.found).length} of ${Object.keys(EVIDENCE).length}`],
     ['Deductions made', `${d.evidence.deductions.length} of ${DEDUCTIONS.length}`],
     ['Emergencies faced', `${Object.keys(d.events.resolved).length} of ${EVENTS.length}`],
-    ['Hull at the end', `${Math.round(d.ship.hull)}%`],
-    ['Oxygen at the end', `${Math.round(d.ship.oxygen)}%`],
     ['It thinks of you as', NOUN[bond(d)]],
+    ['Security cases', `${casesDone(d)} of ${CASES.length}`],
+    ['Analyst score', `${totalScore(d)} of ${MAX_SCORE}`],
     ['Echoes heard', `${echoesHeard(d)} of ${ECHOES.length}`],
   ]
 }

@@ -24,6 +24,9 @@ export type FragmentId = (typeof FRAGMENT_IDS)[number]
 export const EVENT_IDS = ['power-failure', 'oxygen-leak', 'movement', 'reactor-instability', 'incoming', 'security', 'breach'] as const
 export type EventId = (typeof EVENT_IDS)[number]
 
+export const CASE_IDS = ['phish', 'firewall', 'audit', 'cipher', 'access', 'response'] as const
+export type CaseId = (typeof CASE_IDS)[number]
+
 export const ENDING_IDS = ['transmission', 'termination', 'contact'] as const
 export type EndingId = (typeof ENDING_IDS)[number]
 
@@ -66,6 +69,9 @@ export interface EventState {
 }
 export interface EndingState { reached: EndingId | null; seen: EndingId[] }
 
+export interface CaseProgress { tries: number; hints: number; /** First answer to the quick check. */ check: number | null; /** The answer was shown on request. */ revealed: boolean }
+export interface TrainingState { workshop: boolean; team: string; cases: Record<CaseId, CaseProgress> }
+
 export interface GameData {
   player: PlayerState
   ship: ShipState
@@ -75,9 +81,10 @@ export interface GameData {
   puzzles: PuzzleState
   events: EventState
   ending: EndingState
+  training: TrainingState
 }
 
-export type ScreenId = 'archive' | 'board' | 'terminal' | 'decoder' | 'inventory' | 'map' | 'missions' | 'conduits' | 'decision' | 'echo' | 'audit' | 'cipher' | 'access' | 'pause' | 'settings'
+export type ScreenId = 'archive' | 'board' | 'terminal' | 'decoder' | 'inventory' | 'map' | 'missions' | 'conduits' | 'decision' | 'echo' | 'notes' | CaseId | 'pause' | 'settings'
 
 /** One-shot effects the engine asks the shell (UI/audio) to perform. Never saved. */
 export type Fx =

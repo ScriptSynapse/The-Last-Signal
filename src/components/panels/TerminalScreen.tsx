@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dialog } from '@/components/common/Dialog'
+import { nextStep } from '@/game/missions/guide'
 import { COMMANDS } from '@/game/systems/terminal'
 import { audio } from '@/services/audio'
-import { useGame } from '@/store/gameStore'
+import { pickData, useGame } from '@/store/gameStore'
 import { useUI } from '@/store/uiStore'
 
 interface Line { kind: 'in' | 'out' | 'err'; text: string }
@@ -12,6 +13,7 @@ export const resetTerminal = () => { session = WELCOME; past = [] }
 
 export function TerminalScreen() {
   const run = useGame((s) => s.command), close = useUI((s) => s.close)
+  const game = useGame(), guided = useUI((s) => s.settings.guided), step = guided ? nextStep(pickData(game)) : null
   const [lines, setLines] = useState(session), [value, setValue] = useState('')
   const at = useRef(past.length), end = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null)
   useEffect(() => { session = lines; end.current?.scrollIntoView({ block: 'end' }) }, [lines])
@@ -40,6 +42,7 @@ export function TerminalScreen() {
         </div>
         <form className="relative z-10 flex items-center gap-2 border-t border-plasma/50 px-4" onSubmit={(e) => { e.preventDefault(); submit(value) }}><label htmlFor="cmd" className="text-ink">&gt;</label><input id="cmd" ref={input} data-autofocus aria-label="Command" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={80} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={key} className="crt h-12 min-w-0 flex-1 bg-transparent text-[16px] uppercase caret-signal outline-none" /><button className="px-2 py-2 text-mute hover:text-signal">Run</button></form>
       </div>
+      {step?.command ? <div className="mt-3 flex flex-wrap items-center gap-3 border-l-2 border-amber pl-3"><p className="font-prose">{step.text}. <span className="text-mute">{step.why}</span></p><button className="btn btn-main font-mono" onClick={() => submit(step.command!)}>{step.command}</button></div> : step && <p className="mt-3 font-prose text-mute">Nothing more to do here for now. Close the terminal, and the guide will show your next step.</p>}
       <div className="mt-3 flex flex-wrap gap-2">{['HELP', 'STATUS', 'SCAN', 'MAP', 'LOGS', 'REACTOR', 'COMMUNICATIONS', 'DECODE'].map((c) => <button key={c} className="btn !min-h-[38px] !px-3 font-mono !text-[14px]" onClick={() => submit(c)}>{c}</button>)}<button className="btn !min-h-[38px] !px-3 font-mono !text-[14px]" onClick={() => { setValue('ACCESS '); input.current?.focus() }}>ACCESS…</button></div>
       </div>
     </Dialog>

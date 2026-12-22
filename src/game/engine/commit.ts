@@ -7,7 +7,7 @@ import { Ctx } from './context'
 export function commit(data: GameData, change: (c: Ctx) => void): { data: GameData; fx: Fx[] } {
   const c = new Ctx(structuredClone(data))
   change(c)
-  if (!c.d.ending.reached) {
+  if (!c.d.ending.reached && !c.d.training.workshop) {
     settleMissions(c)
     triggerEvents(c)
   }

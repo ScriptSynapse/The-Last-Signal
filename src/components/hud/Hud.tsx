@@ -1,13 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Archive, Backpack, Lock, Map as MapIcon, Menu, Network, Radio, Save, Target, Terminal, TriangleAlert, Volume2, VolumeX, X } from 'lucide-react'
+import { Archive, Backpack, GraduationCap, Lock, Map as MapIcon, Menu, Network, Radio, Save, Target, Terminal, TriangleAlert, Volume2, VolumeX, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { DEDUCTIONS, EVIDENCE } from '@/data/evidence'
+import { CASES, casesDone } from '@/data/cases'
 import { ROOMS } from '@/data/rooms'
 import { EVENT_BY_ID } from '@/game/events/eventDefs'
 import { openThreads } from '@/game/evidence/board'
 import { CHAPTERS, currentChapter, nextObjective } from '@/game/missions/missions'
 import { hotspotState, visibleHotspots } from '@/game/systems/interactions'
 import { BOND_TEXT, bond } from '@/game/narrative/memory'
+import { useGuideTarget } from './Guide'
 import { useTravel } from '@/hooks/useTravel'
 import { audio } from '@/services/audio'
 import { pickData, useGame } from '@/store/gameStore'
@@ -20,6 +22,7 @@ export const TOOLS: { id: ScreenId; key: string; label: string; icon: typeof Arc
   { id: 'board', key: 'B', label: 'Board', icon: Network },
   { id: 'terminal', key: 'T', label: 'Terminal', icon: Terminal },
   { id: 'decoder', key: 'D', label: 'Decoder', icon: Radio },
+  { id: 'notes', key: 'F', label: 'Field notes', icon: GraduationCap },
   { id: 'inventory', key: 'I', label: 'Inventory', icon: Backpack },
   { id: 'map', key: 'M', label: 'Deck plan', icon: MapIcon },
   { id: 'missions', key: 'O', label: 'Objectives', icon: Target },
@@ -64,9 +67,10 @@ function MissionPanel() {
         })}</ul>
       </Section>
       <Section title="Investigation">
-        <div className="grid grid-cols-2 gap-2">
-          <button className="panel-flat p-2 text-left hover:bg-steel" onClick={() => open('archive')}><b className="block text-xl font-medium tabular-nums">{found}<span className="text-mute"> / {Object.keys(EVIDENCE).length}</span></b><span className="text-mute">evidence</span></button>
-          <button className="panel-flat p-2 text-left hover:bg-steel" onClick={() => open('board')}><b className="block text-xl font-medium tabular-nums">{g.evidence.deductions.length}<span className="text-mute"> / {DEDUCTIONS.length}</span></b><span className="text-mute">deductions</span></button>
+        <div className="grid grid-cols-3 gap-1.5">
+          <button className="panel-flat p-2 text-left hover:bg-steel" onClick={() => open('notes')}><b className="block text-lg font-medium whitespace-nowrap tabular-nums">{casesDone(d)}<span className="text-mute">/{CASES.length}</span></b><span className="text-mute">cases</span></button>
+          <button className="panel-flat p-2 text-left hover:bg-steel" onClick={() => open('archive')}><b className="block text-lg font-medium whitespace-nowrap tabular-nums">{found}<span className="text-mute">/{Object.keys(EVIDENCE).length}</span></b><span className="text-mute">evidence</span></button>
+          <button className="panel-flat p-2 text-left hover:bg-steel" onClick={() => open('board')}><b className="block text-lg font-medium whitespace-nowrap tabular-nums">{g.evidence.deductions.length}<span className="text-mute">/{DEDUCTIONS.length}</span></b><span className="text-mute">links</span></button>
         </div>
         {threads > 0 && <p className="mt-2 text-violet">{threads === 1 ? 'Two pieces of evidence belong together.' : `${threads} pairs of evidence belong together.`} Try the board.</p>}
       </Section>
@@ -76,6 +80,7 @@ function MissionPanel() {
 function ShipPanel() {
   const g = useGame(), d = pickData(g), room = ROOMS[g.player.room]
   const { use } = useTravel()
+  const target = useGuideTarget()
   const cap = g.ship.reactor === 'dormant' ? 14 : g.ship.reactor === 'auxiliary' ? 45 : 90
   return (
     <>
@@ -86,7 +91,7 @@ function ShipPanel() {
       </Section>
       <Section title={`In this room`}>
         <ul>{visibleHotspots(d, room.id).map((h) => { const s = hotspotState(d, room.id, h.id); return (
-          <li key={h.id}><button onClick={() => use(h.id)} className={`flex min-h-[34px] w-full items-center gap-2.5 px-2 text-left transition-colors hover:bg-steel ${s === 'done' ? 'text-mute' : ''}`}>
+          <li key={h.id}><button onClick={() => use(h.id)} className={`flex min-h-[34px] w-full items-center gap-2.5 px-2 text-left transition-colors hover:bg-steel ${h.id === target ? 'bg-amber/15 text-amber' : s === 'done' ? 'text-mute' : ''}`}>
             <i className={`h-[8px] w-[8px] shrink-0 rotate-45 border ${s === 'new' ? 'border-signal bg-signal' : s === 'blocked' ? 'border-amber' : 'border-mute/60'}`} /><span className="flex-1 truncate">{h.label}</span><span className="text-[13px] text-mute">{s === 'blocked' ? 'Not ready' : h.verb}</span>
           </button></li>) })}</ul>
       </Section>
@@ -122,7 +127,17 @@ export function Toasts() {
   )
 }
 
+/** Tools appear when there is a reason to use them, so the first minutes stay simple. Shortcuts always work. */
+function useTools() {
+  const g = useGame(), guided = useUI((s) => s.settings.guided)
+  if (!guided) return TOOLS
+  const e = g.evidence.found
+  const ready: Partial<Record<ScreenId, boolean>> = { archive: Object.keys(e).length > 0, board: g.evidence.deductions.length > 0 || openThreads(pickData(g)).length > 0, decoder: g.player.visited.includes('comms'), notes: casesDone(pickData(g)) > 0, inventory: Object.keys(g.inventory).length > 0 }
+  return TOOLS.filter((t) => ready[t.id] !== false)
+}
+
 export function Hud() {
+  const tools = useTools()
   const g = useGame(), d = pickData(g), room = ROOMS[g.player.room]
   const { open, saved, settings, setSetting, setSaved, toast } = useUI()
   const [drawer, setDrawer] = useState<'mission' | 'ship' | null>(null)
@@ -154,9 +169,9 @@ export function Hud() {
 
       <footer className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-gradient-to-t from-void via-void/90 to-void/40 lg:h-[72px] lg:flex-row lg:items-center lg:gap-6 lg:px-5">
         <div className="min-w-0 flex-1 px-3 py-1 lg:p-0"><p className="truncate text-lg leading-tight font-medium" style={{ color: room.accent }}>{room.name}</p>
-          <p className="truncate text-mute">{next ? <>Next: <span className="text-ink">{next.text}</span></> : room.description}</p></div>
-        <nav aria-label="Tools" className="flex overflow-x-auto">{TOOLS.map(({ id, key, label, icon: Icon }) => (
-          <button key={id} onClick={() => open(id)} title={`${label} (${key})`} className="flex h-[52px] min-w-[50px] flex-1 flex-col items-center justify-center gap-0.5 px-1 text-mute transition-colors hover:bg-steel hover:text-signal lg:min-w-[82px]"><Icon size={19} /><span className="hidden text-[13px] leading-none sm:block">{label}</span><span className="sr-only sm:hidden">{label}</span></button>))}</nav>
+          <p className="truncate text-mute">{next && !settings.guided ? <>Next: <span className="text-ink">{next.text}</span></> : room.description}</p></div>
+        <nav aria-label="Tools" className="flex overflow-x-auto">{tools.map(({ id, key, label, icon: Icon }) => (
+          <button key={id} onClick={() => open(id)} title={`${label} (${key})`} className="flex h-[52px] min-w-[50px] flex-1 flex-col items-center justify-center gap-0.5 px-1 text-mute transition-colors hover:bg-steel hover:text-signal lg:min-w-[78px]"><Icon size={19} /><span className="hidden text-[13px] leading-none sm:block">{label}</span><span className="sr-only sm:hidden">{label}</span></button>))}</nav>
       </footer>
       <EventPanel />
     </>

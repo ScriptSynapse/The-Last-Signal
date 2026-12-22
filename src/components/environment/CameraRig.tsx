@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import type { RoomDef } from '@/data/rooms'
+import { useGuideTarget } from '@/components/hud/Guide'
 import { useUI } from '@/store/uiStore'
 
 export const HOME = new THREE.Vector3(0, 2, 8.2)
@@ -16,6 +17,13 @@ export function CameraRig({ room, motion }: { room: RoomDef; motion: boolean }) 
   const shake = useUI((s) => s.shake)
   useEffect(() => { if (shake) look.current.trauma = 1 }, [shake])
   useEffect(() => { const l = look.current; l.yaw = l.pitch = 0; l.enter = motion ? 1 : 0; pos.current.copy(HOME) }, [room.id, motion])
+
+  // Turn part of the way toward whatever the guide is pointing at, so it is never hidden behind a panel.
+  const target = useGuideTarget()
+  useEffect(() => {
+    const spot = room.hotspots.find((h) => h.id === target)
+    if (spot) { look.current.yaw = THREE.MathUtils.clamp(Math.atan2(-spot.pos[0], HOME.z - spot.pos[2]) * 0.6, -0.8, 0.8); look.current.pitch = 0 }
+  }, [target, room])
 
   useEffect(() => {
     const el = gl.domElement, l = look.current

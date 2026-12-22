@@ -1,9 +1,11 @@
 import { createInitialState } from '@/game/engine/initialState'
+import { cleanTeam, createTraining } from '@/game/systems/training'
 import type { GameData } from '@/types/game'
-import { DEDUCTION_IDS, ENDING_IDS, EVENT_IDS, EVIDENCE_IDS, FRAGMENT_IDS, ITEM_IDS, ROOM_IDS } from '@/types/game'
+import { CASE_IDS, DEDUCTION_IDS, ENDING_IDS, EVENT_IDS, EVIDENCE_IDS, FRAGMENT_IDS, ITEM_IDS, ROOM_IDS } from '@/types/game'
 
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 3
 export const SAVE_KEY = 'the-last-signal.save'
+export const WORKSHOP_KEY = 'the-last-signal.workshop'
 export const CHECKPOINT_KEY = 'the-last-signal.checkpoint'
 const CORRUPT_KEY = 'the-last-signal.corrupt'
 
@@ -15,6 +17,8 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const migrations: Record<number, (d: Obj) => Obj> = {
   // v1 kept the board and endings seen outside the save.
   1: (d) => ({ ...d, evidence: { layout: {}, misses: 0, ...(d.evidence as Obj) }, ending: { reached: null, seen: [], ...(isObj(d.ending) ? d.ending : {}) } }),
+  // v3 added the training record: tries, hints and quick checks.
+  2: (d) => ({ ...d, training: createTraining() }),
 }
 
 const num = (v: unknown, fallback: number, lo = 0, hi = 100) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback)
@@ -27,6 +31,7 @@ export function sanitize(raw: unknown): GameData {
   const r = need(raw, 'data')
   const p = need(r.player, 'player'), s = need(r.ship, 'ship'), e = need(r.evidence, 'evidence')
   const m = need(r.missions, 'missions'), z = need(r.puzzles, 'puzzles'), v = need(r.events, 'events')
+  const tr = need(r.training, 'training')
   const inv = need(r.inventory, 'inventory'), end = need(r.ending, 'ending')
   if (!ROOM_IDS.includes(p.room as never)) throw new Error('Save has an unknown room')
   const room = p.room as GameData['player']['room']
@@ -50,6 +55,11 @@ export function sanitize(raw: unknown): GameData {
   if (isObj(z.signal)) for (const id of FRAGMENT_IDS) {
     const x = z.signal[id]
     if (isObj(x)) signal[id] = { freq: num(x.freq, 50), phase: num(x.phase, 50), gain: num(x.gain, 50), aligned: x.aligned === true, solved: x.solved === true }
+  }
+  const training = createTraining(tr.workshop === true, typeof tr.team === 'string' ? cleanTeam(tr.team) : '')
+  if (isObj(tr.cases)) for (const id of CASE_IDS) {
+    const x = tr.cases[id]
+    if (isObj(x)) training.cases[id] = { tries: Math.floor(num(x.tries, 0, 0, 999)), hints: Math.floor(num(x.hints, 0, 0, 2)), check: Number.isInteger(x.check) && (x.check as number) >= 0 && (x.check as number) < 4 ? (x.check as number) : null, revealed: x.revealed === true }
   }
   const flags: Record<string, true> = {}
   if (isObj(p.flags)) for (const [k, on] of Object.entries(p.flags)) if (on === true) flags[k] = true
@@ -77,6 +87,7 @@ export function sanitize(raw: unknown): GameData {
       log: Array.isArray(v.log) ? v.log.filter((l) => isObj(l) && typeof l.msg === 'string' && typeof l.t === 'number').slice(-80) as GameData['events']['log'] : [],
     },
     ending: { reached: ENDING_IDS.includes(end.reached as never) ? (end.reached as GameData['ending']['reached']) : null, seen: only(end.seen, ENDING_IDS) },
+    training,
   }
 }
 

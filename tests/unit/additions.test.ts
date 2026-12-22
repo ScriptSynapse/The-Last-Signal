@@ -79,7 +79,10 @@ describe('security puzzles', () => {
   })
   it('enforces least privilege, and that changes the Transmission ending', () => {
     expect(checkAccess(ACCESS_START).ok).toBe(false)
-    const p = new Player().toDecision(), open = ENDINGS.transmission.lines(p.d)
+    const p = new Player().toDecision(), locked = ENDINGS.transmission.lines(p.d)
+    delete p.d.player.flags['access-solved']
+    const open = ENDINGS.transmission.lines(p.d)
+    expect(locked).not.toEqual(open)
     p.do((c) => applyAccess(c, ACCESS_START)); expect(p.d.player.flags['access-solved']).toBeUndefined()
     p.do((c) => applyAccess(c, ACCESS_GOAL))
     expect(ENDINGS.transmission.lines(p.d)).not.toEqual(open)

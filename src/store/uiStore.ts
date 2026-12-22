@@ -3,9 +3,9 @@ import { audio } from '@/services/audio'
 import { readSettings, writeSettings } from '@/services/save'
 import type { EvidenceId, Fx, RoomId, ScreenId, Severity } from '@/types/game'
 
-export type Stage = 'menu' | 'intro' | 'game' | 'ending'
+export type Stage = 'menu' | 'intro' | 'game' | 'ending' | 'workshop'
 export type Graphics = 'high' | 'low' | 'off'
-export interface Settings { master: number; effects: number; ambience: number; muted: boolean; voice: boolean; graphics: Graphics; motion: boolean; relaxed: boolean }
+export interface Settings { master: number; effects: number; ambience: number; muted: boolean; voice: boolean; graphics: Graphics; motion: boolean; relaxed: boolean; hinglish: boolean; guided: boolean }
 export interface Card { title: string; text: string; evidence?: EvidenceId }
 export interface Toast { id: number; text: string; sev: Severity }
 
@@ -20,7 +20,7 @@ function loadSettings(): Settings {
   return {
     master: n(s.master, 0.8), effects: n(s.effects, 0.8), ambience: n(s.ambience, 0.6), muted: b(s.muted, false), voice: b(s.voice, true),
     graphics: s.graphics === 'high' || s.graphics === 'low' || s.graphics === 'off' ? s.graphics : small ? 'low' : 'high',
-    motion: b(s.motion, !reducedMotion()), relaxed: b(s.relaxed, false),
+    motion: b(s.motion, !reducedMotion()), relaxed: b(s.relaxed, true), hinglish: b(s.hinglish, false), guided: b(s.guided, true),
   }
 }
 
