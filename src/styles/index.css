@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@import '@fontsource/chakra-petch/latin-400.css';
+@import '@fontsource/chakra-petch/latin-500.css';
+@import '@fontsource/chakra-petch/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-400-italic.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+
+@theme {
+  --color-void: #03080d; --color-deep: #10212b; --color-steel: #182b36;
+  --color-signal: #20dccb; --color-plasma: #087f83; --color-unknown: #8058d8;
+  --color-amber: #e5a64d; --color-danger: #ef5350; --color-ink: #d9e8ec; --color-mute: #8ba3ac; --color-violet: #b39af0;
+  --font-ui: 'Chakra Petch', 'Segoe UI', sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, monospace; --font-prose: 'IBM Plex Sans', system-ui, sans-serif;
+}
+@layer base {
+  html, body, #root { height: 100%; }
+  body { margin: 0; background: var(--color-void); color: var(--color-ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.45; overflow: hidden; -webkit-font-smoothing: antialiased; user-select: none; }
+  button { cursor: pointer; } button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: #2b4a57 transparent; }
+  ::selection { background: #087f83; }
+}
+@layer components {
+  /* Panels are cut at one corner like the ship's own plating, with a hairline that catches light at the top. */
+  .panel { position: relative; background: linear-gradient(180deg, rgb(16 33 43 / .84), rgb(3 8 13 / .86)); backdrop-filter: blur(9px); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  .panel::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(32 220 203 / .55), rgb(32 220 203 / .08) 60%, transparent) top/100% 1px no-repeat, linear-gradient(180deg, rgb(32 220 203 / .4), transparent 70%) left/1px 100% no-repeat; }
+  .panel-flat { background: rgb(3 8 13 / .55); border: 1px solid rgb(139 163 172 / .16); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding: .5rem 1.1rem; font-weight: 500; color: var(--color-ink); background: rgb(24 43 54 / .75); box-shadow: inset 0 0 0 1px rgb(139 163 172 / .28); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); transition: background .15s, color .15s, box-shadow .15s; }
+  .btn:hover:not(:disabled) { background: rgb(8 127 131 / .5); box-shadow: inset 0 0 0 1px rgb(32 220 203 / .8); }
+  .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-signal); }
+  .btn:disabled { opacity: .42; }
+  .btn-main { background: var(--color-signal); color: #03201e; box-shadow: none; font-weight: 600; } .btn-main:hover:not(:disabled) { background: #6ff2e6; box-shadow: none; } .btn-main:focus-visible { box-shadow: inset 0 0 0 3px #03201e; }
+  .btn-danger { box-shadow: inset 0 0 0 1px rgb(239 83 80 / .7); } .btn-danger:hover:not(:disabled) { background: rgb(239 83 80 / .35); box-shadow: inset 0 0 0 1px var(--color-danger); }
+  .h-sec { font-size: 14px; font-weight: 600; color: var(--color-signal); }
+  .prose-game { font-family: var(--font-prose); font-size: 16.5px; line-height: 1.62; white-space: pre-line; user-select: text; }
+}
+.world { position: absolute !important; inset: 0; touch-action: none; cursor: grab; } .world:active { cursor: grabbing; }
+
+/* Interaction markers floating in the 3D scene */
+.marker { position: absolute; top: 0; left: 0; pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; }
+.marker-gem { width: 13px; height: 13px; rotate: 45deg; border: 2px solid var(--color-signal); background: rgb(32 220 203 / .35); box-shadow: 0 0 14px rgb(32 220 203 / .7); transition: scale .15s; }
+.marker-gem::after { content: ''; position: absolute; inset: -9px; border: 1px solid rgb(32 220 203 / .6); animation: ping 2.4s ease-out infinite; }
+.marker-blocked .marker-gem { border-color: var(--color-amber); background: none; box-shadow: none; } .marker-done .marker-gem { border-color: rgb(139 163 172 / .7); background: none; box-shadow: none; scale: .75; }
+.marker-blocked .marker-gem::after, .marker-done .marker-gem::after { display: none; }
+.marker-label { position: absolute; left: 38px; top: 50%; translate: -6px -50%; padding: 4px 11px; white-space: nowrap; font: 400 13px var(--font-ui); color: var(--color-mute); background: rgb(3 8 13 / .88); border-left: 2px solid var(--color-signal); opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; }
+.marker-label b { margin-left: .4em; color: var(--color-ink); font-weight: 500; }
+.marker:hover .marker-gem { scale: 1.35; } .marker:hover .marker-label { opacity: 1; translate: 0 -50%; } .marker:hover { z-index: 9; }
+@keyframes ping { 0% { scale: .7; opacity: 1 } 70%, 100% { scale: 1.7; opacity: 0 } }
+
+/* Screen treatments */
+.scan::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px); }
+.crt { text-shadow: 0 0 9px rgb(32 220 203 / .35); }
+.alarm-edge { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 130px rgb(239 83 80 / .5); animation: throb 1.4s ease-in-out infinite; }
+@keyframes throb { 50% { opacity: .25 } }
+.tear { position: absolute; inset: 0; z-index: 60; pointer-events: none; animation: tear .5s steps(7) both; background: repeating-linear-gradient(0deg, transparent 0 11px, rgb(32 220 203 / .1) 11px 13px, transparent 13px 31px, rgb(128 88 216 / .16) 31px 34px); mix-blend-mode: screen; }
+@keyframes tear { 0% { translate: 0 0; opacity: 1 } 30% { translate: -14px 9px } 60% { translate: 11px -17px } 100% { translate: 0 0; opacity: 0 } }
+.glitch-title { position: relative; } .glitch-title::before, .glitch-title::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: .75; }
+.glitch-title::before { color: var(--color-signal); animation: slip 6s steps(1) infinite; } .glitch-title::after { color: var(--color-unknown); animation: slip 6s steps(1) infinite reverse; }
+@keyframes slip { 0%, 91% { clip-path: inset(50% 0 50% 0); translate: 0 } 92% { clip-path: inset(12% 0 71% 0); translate: -7px } 94% { clip-path: inset(62% 0 18% 0); translate: 8px } 96% { clip-path: inset(35% 0 48% 0); translate: -4px } 98% { clip-path: inset(80% 0 6% 0); translate: 5px } }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: linear-gradient(#2b4a57, #2b4a57) center/100% 2px no-repeat; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; background: var(--color-signal); clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 24px; border: 0; border-radius: 0; background: var(--color-signal); clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
